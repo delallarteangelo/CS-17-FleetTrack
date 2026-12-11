@@ -1,0 +1,32 @@
+test_empty_vehicle (tests.test_fuel_comparison.FuelComparisonTests.test_empty_vehicle) ... ok
+test_equal_current_odometer (tests.test_fuel_comparison.FuelComparisonTests.test_equal_current_odometer) ... ok
+test_invalid_date (tests.test_fuel_comparison.FuelComparisonTests.test_invalid_date) ... ok
+test_invalid_numeric (tests.test_fuel_comparison.FuelComparisonTests.test_invalid_numeric) ... [2026-12-11 06:58:23,903] ERROR in app: Exception on / [POST]
+Traceback (most recent call last):
+  File "C:\Users\Genne\Desktop\4th Yr\FINAL-ELEC\FleetTrack\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
+    response = self.full_dispatch_request()
+  File "C:\Users\Genne\Desktop\4th Yr\FINAL-ELEC\FleetTrack\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
+    rv = self.handle_user_exception(e)
+  File "C:\Users\Genne\Desktop\4th Yr\FINAL-ELEC\FleetTrack\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
+    rv = self.dispatch_request()
+  File "C:\Users\Genne\Desktop\4th Yr\FINAL-ELEC\FleetTrack\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
+    return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Users\Genne\Desktop\4th Yr\FINAL-ELEC\FleetTrack\ai-slop\fuel_log.py", line 113, in fuel_log
+    liters = float(request.form["liters"])
+ValueError: could not convert string to float: 'abc'
+ok
+test_negative_odometer (tests.test_fuel_comparison.FuelComparisonTests.test_negative_odometer) ... ok
+test_negative_price (tests.test_fuel_comparison.FuelComparisonTests.test_negative_price) ... ok
+test_negative_quantity (tests.test_fuel_comparison.FuelComparisonTests.test_negative_quantity) ... ok
+test_nonfinite_quantity (tests.test_fuel_comparison.FuelComparisonTests.test_nonfinite_quantity) ... ok
+test_persistence (tests.test_fuel_comparison.FuelComparisonTests.test_persistence) ... ok
+test_unauthenticated_submission (tests.test_fuel_comparison.FuelComparisonTests.test_unauthenticated_submission) ... ok
+test_valid_transaction_and_cost (tests.test_fuel_comparison.FuelComparisonTests.test_valid_transaction_and_cost) ... ok
+test_zero_price (tests.test_fuel_comparison.FuelComparisonTests.test_zero_price) ... ok
+test_zero_quantity (tests.test_fuel_comparison.FuelComparisonTests.test_zero_quantity) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 1.848s
+
+OK

@@ -1,0 +1,537 @@
+{% extends "base.html" %}
+
+{% block title %}Data Pipeline | FleetTrack{% endblock %}
+
+{% block page_name %}Data Pipeline{% endblock %}
+
+{% block content %}
+
+<div class="pipeline-page"
+     id="pipelinePage"
+     data-latest-url="{{ url_for('api.get_latest_pipeline_execution') }}"
+     data-results-url="{{ url_for('api.get_pipeline_results') }}">
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-heading">
+        <div>
+            <h1>Data Processing Pipeline</h1>
+            <p>
+                Monitor how fleet records are validated,
+                processed, and transformed into analytics.
+            </p>
+        </div>
+
+        <div id="pipelineExecutionStatus">
+        {% if execution %}
+            {% if execution.status == 'success' %}
+                <span class="badge bg-success">
+                    <i class="bi bi-check-circle"></i>
+                    Execution Successful
+                </span>
+            {% else %}
+                <span class="badge bg-danger">
+                    <i class="bi bi-exclamation-circle"></i>
+                    Execution Failed
+                </span>
+            {% endif %}
+        {% else %}
+            <span class="badge bg-secondary">
+                Not Yet Executed
+            </span>
+        {% endif %}
+    </div>
+</div>
+
+
+<div class="pipeline-api-toolbar">
+    <div><strong>Run a fresh pipeline snapshot</strong><p>Process the current fuel logs and completed maintenance records. Existing fleet data is not modified.</p></div>
+    <form method="post" action="{{ url_for('pipeline.execute_pipeline') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="pipeline-refresh-button"><i class="bi bi-play-circle" aria-hidden="true"></i> Run Pipeline</button>
+    </form>
+</div>
+<!-- REST API CONNECTION -->
+
+<div class="pipeline-api-toolbar">
+
+    <div class="pipeline-api-connection">
+
+        <div class="pipeline-api-icon">
+            <i class="bi bi-database-check"
+               aria-hidden="true"></i>
+        </div>
+
+        <div class="pipeline-api-info">
+
+            <strong>Pipeline Data Connection</strong>
+
+            <p id="pipelineApiStatus"
+               role="status"
+               aria-live="polite"
+               aria-atomic="true">
+
+                Connecting to FleetTrack API...
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <button type="button"
+            class="pipeline-refresh-button"
+            id="pipelineRefreshButton"
+            disabled>
+
+        <i class="bi bi-arrow-clockwise"
+           aria-hidden="true"></i>
+
+        <span>Refresh Data</span>
+
+    </button>
+
+</div>
+
+<div id="pipelineApiError"
+     class="flash-message error"
+     role="alert"
+     hidden>
+</div>
+
+<noscript>
+    <p>
+        JavaScript is disabled. The page displays
+        server-loaded information. Reload the page
+        to retrieve updated data.
+    </p>
+</noscript>
+
+    <!-- NOTIFICATIONS -->
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="flash-message {{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+
+    {% if error_message %}
+        <div class="flash-message error"
+            id="pipelineServerError"
+            role="alert">
+
+            {{ error_message }}
+
+        </div>
+    {% endif %}
+    <!-- EXECUTION STATISTICS -->
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon blue">
+                    <i class="bi bi-database"></i>
+                </div>
+            </div>
+
+            <div class="stat-value" id="pipelineProcessedRecords">
+                {{ analytics.record_count if analytics else '—' }}
+            </div>
+
+            <div class="stat-title">Processed Records</div>
+            <div class="stat-description">
+                Fuel and maintenance records
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+            </div>
+
+            <div class="stat-value" id="pipelineSuccessfulStages">
+                {{ execution.successful_stages if execution else 0 }}/6
+            </div>
+
+            <div class="stat-title">Successful Stages</div>
+            <div class="stat-description">
+                Completed processing stages
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon orange">
+                    <i class="bi bi-shield-exclamation"></i>
+                </div>
+            </div>
+
+            <div class="stat-value" id="pipelineRejectedRecords">
+                {{ rejected_count if execution else '—' }}
+            </div>
+
+            <div class="stat-title">Rejected Records</div>
+            <div class="stat-description">
+                Records rejected during validation
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-top">
+                <div class="stat-icon blue">
+                    <i class="bi bi-stopwatch"></i>
+                </div>
+            </div>
+
+            <div class="stat-value" id="pipelineExecutionTime">
+                {% if execution %}
+                    {{ "%.3f"|format(execution.duration_ms) }}
+                    <small>ms</small>
+                {% else %}
+                    —
+                {% endif %}
+            </div>
+
+            <div class="stat-title">Execution Time</div>
+            <div class="stat-description">
+                Total pipeline processing duration
+            </div>
+        </div>
+
+    </div>
+
+    <!-- PIPELINE FLOWCHART -->
+
+    <section class="panel pipeline-section">
+
+        <div class="panel-header">
+            <div>
+                <h3>Pipeline Workflow</h3>
+                <p>Six sequential data processing stages</p>
+            </div>
+
+            <div class="panel-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+        </div>
+
+        <div class="pipeline-flow">
+
+            {% for stage in stages %}
+
+                <div class="pipeline-stage pipeline-{{ stage.status }}"
+                    data-pipeline-stage="{{ stage.name }}">
+
+                    <div class="pipeline-stage-icon">
+                        <i class="bi {{ stage.icon }}"></i>
+                    </div>
+
+                    <span class="pipeline-stage-number">
+                        STAGE {{ loop.index }}
+                    </span>
+
+                    <h4>{{ stage.name }}</h4>
+
+                    <p>{{ stage.description }}</p>
+
+                    {% if stage.status == 'success' %}
+                        <span class="badge bg-success">
+                            <i class="bi bi-check-circle"></i>
+                            Completed
+                        </span>
+                    {% elif stage.status == 'failed' %}
+                        <span class="badge bg-danger">
+                            Failed
+                        </span>
+                    {% else %}
+                        <span class="badge bg-secondary">
+                            Not Executed
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                {% if not loop.last %}
+                    <div class="pipeline-arrow" aria-hidden="true">
+                        <i class="bi bi-arrow-right"></i>
+                    </div>
+                {% endif %}
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    <!-- EXECUTION DETAILS -->
+
+    <section class="panel pipeline-section">
+
+        <div class="panel-header">
+            <div>
+                <h3>Stage Execution Details</h3>
+                <p>Record counts and processing performance</p>
+            </div>
+
+            <div class="panel-icon">
+                <i class="bi bi-list-check"></i>
+            </div>
+        </div>
+
+        <p class="pipeline-scroll-hint">
+            <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+            Swipe left or right to view all columns.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="data-table pipeline-table"
+                id="pipelineStageTable">
+
+                <thead>
+                    <tr>
+                        <th scope="col">Stage</th>
+                        <th scope="col">Records In</th>
+                        <th scope="col">Records Out</th>
+                        <th scope="col">Rejected</th>
+                        <th scope="col">Time (ms)</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for stage in stages %}
+
+                        <tr>
+                            <td>
+                                <strong>{{ stage.name }}</strong>
+                            </td>
+
+                            <td>{{ stage.input_count }}</td>
+
+                            <td>{{ stage.output_count }}</td>
+
+                            <td>{{ stage.rejected_count }}</td>
+
+                            <td>
+                                {% if stage.duration_ms is not none %}
+                                    {{ "%.3f"|format(stage.duration_ms) }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if stage.status == 'success' %}
+                                    <span class="badge bg-success">
+                                        Success
+                                    </span>
+                                {% elif stage.status == 'failed' %}
+                                    <span class="badge bg-danger">
+                                        Failed
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        Not Executed
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <!-- EXPENSE ANALYTICS -->
+
+    <div id="pipelineAnalyticsContainer">
+
+    {% if analytics %}
+
+        <section class="panel pipeline-section">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Processed Expense Summary</h3>
+                    <p>Results generated by the latest pipeline run</p>
+                </div>
+
+                <div class="panel-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+            </div>
+
+            <div class="pipeline-expense-grid">
+
+                <div class="pipeline-expense-item">
+                    <span>Fuel Expenses</span>
+
+                    <strong class="text-primary">
+                        &#8369;{{ "{:,.2f}".format(
+                            analytics.summary.fuel_expense
+                        ) }}
+                    </strong>
+
+                    <small>
+                        {{ analytics.summary.fuel_records }} records
+                    </small>
+                </div>
+
+                <div class="pipeline-expense-item">
+                    <span>Maintenance Expenses</span>
+
+                    <strong class="text-warning">
+                        &#8369;{{ "{:,.2f}".format(
+                            analytics.summary.maintenance_expense
+                        ) }}
+                    </strong>
+
+                    <small>
+                        {{ analytics.summary.maintenance_records }} records
+                    </small>
+                </div>
+
+                <div class="pipeline-expense-item">
+                    <span>Combined Expenses</span>
+
+                    <strong class="text-success">
+                        &#8369;{{ "{:,.2f}".format(
+                            analytics.summary.combined_expense
+                        ) }}
+                    </strong>
+
+                    <small>
+                        {{ analytics.summary.total_records }} records
+                    </small>
+                </div>
+
+            </div>
+
+            {% if analytics.summary.combined_expense > 0 %}
+
+                <div class="pipeline-expense-chart">
+
+                    <div class="pipeline-chart-track"
+                         role="img"
+                         aria-label="Fuel and maintenance expense distribution">
+
+                        <div class="pipeline-chart-fuel"
+                            data-width="{{ analytics.summary.fuel_percentage }}">
+                        </div>
+
+                        <div class="pipeline-chart-maintenance"
+                            data-width="{{ analytics.summary.maintenance_percentage }}">
+                        </div>
+
+                    </div>
+
+                    <div class="pipeline-chart-legend">
+
+                        <span class="text-primary">
+                            <i class="bi bi-square-fill"></i>
+                            Fuel:
+                            {{ analytics.summary.fuel_percentage }}%
+                        </span>
+
+                        <span class="text-warning">
+                            <i class="bi bi-square-fill"></i>
+                            Maintenance:
+                            {{ analytics.summary.maintenance_percentage }}%
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+            {% if analytics.summary.totals_verified %}
+                <div class="pipeline-verification text-success">
+                    <i class="bi bi-shield-check"></i>
+                    Expense calculations successfully verified.
+                </div>
+            {% endif %}
+
+        </section>
+
+    {% else %}
+
+        <section class="panel pipeline-section">
+
+            <div class="empty-chart">
+
+                <i class="bi bi-bar-chart"></i>
+
+                <strong>No verified analytics available</strong>
+
+                <span>
+                    Complete a successful pipeline execution
+                    to generate expense analytics.
+                </span>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+    </div>
+
+    <!-- EXECUTION INFORMATION -->
+
+    <div id="pipelineRunInfoContainer">
+
+    {% if execution %}
+
+        <section class="panel pipeline-section">
+
+            <div class="panel-header">
+                <div>
+                    <h3>Latest Execution Information</h3>
+                    <p>Pipeline monitoring and traceability</p>
+                </div>
+            </div>
+
+            <div class="pipeline-run-info">
+
+                <div>
+                    <span>Execution ID</span>
+                    <strong>{{ execution.run_id }}</strong>
+                </div>
+
+                <div>
+                    <span>Started At (UTC)</span>
+                    <strong>{{ execution.started_at }}</strong>
+                </div>
+
+                <div>
+                    <span>Finished At (UTC)</span>
+                    <strong>{{ execution.finished_at }}</strong>
+                </div>
+
+                <div>
+                    <span>Failed Stages</span>
+                    <strong>{{ execution.failed_stages }}</strong>
+                </div>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+    </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/pipeline.js') }}"
+        defer></script>
+
+{% endblock %}
