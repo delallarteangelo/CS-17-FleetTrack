@@ -1,0 +1,19 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+.vscode/
+instance/
+
+# Generated pipeline analytics and execution reports
+pipeline/output/
+
+# Temporary pipeline files
+.pipeline_*.tmp
+.execution_*.tmp

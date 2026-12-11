@@ -1,0 +1,267 @@
+
+.compare-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    --compare-border: var(--bs-border-color, #64748b);
+    --compare-surface: var(--bs-tertiary-bg, rgba(148, 163, 184, 0.06));
+}
+
+.compare-intro,
+.compare-section,
+.compare-stat {
+    border: 1px solid var(--compare-border);
+    border-radius: 16px;
+    padding: 24px;
+    background: var(--compare-surface);
+    min-width: 0;
+}
+
+.compare-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.compare-intro h2 {
+    font-size: 26px;
+    margin: 12px 0;
+    line-height: 1.4;
+}
+
+.compare-page p {
+    line-height: 1.7;
+    margin-bottom: 12px;
+}
+
+.compare-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.compare-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.compare-stat strong {
+    font-size: clamp(26px, 4vw, 38px);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.compare-stat p {
+    font-size: 13px;
+    margin: 0;
+}
+
+.compare-stat.baseline {
+    border-top: 4px solid #ef4444;
+}
+
+.compare-stat.engineered {
+    border-top: 4px solid #10b981;
+}
+
+.compare-section h2 {
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.compare-image-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.compare-figure {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--compare-border);
+    border-radius: 12px;
+    min-width: 0;
+}
+
+.compare-figure figcaption {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.compare-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.compare-figure a {
+    display: block;
+}
+
+.compare-figure a:focus-visible,
+.compare-table-wrap:focus-visible {
+    outline: 3px solid #3b82f6;
+    outline-offset: 4px;
+}
+
+.compare-figure p {
+    margin: 14px 0 0;
+    font-size: 13px;
+}
+
+.compare-phone {
+    max-width: 280px;
+    margin: 0 auto;
+    padding: 22px 9px 12px;
+    background: #111827;
+    border: 2px solid #64748b;
+    border-radius: 28px;
+    position: relative;
+}
+
+.compare-phone::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42px;
+    height: 5px;
+    border-radius: 8px;
+    background: #64748b;
+}
+
+.compare-phone img {
+    border-radius: 16px;
+}
+
+.compare-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--compare-border);
+    border-radius: 10px;
+}
+
+.compare-table {
+    width: 100%;
+    min-width: 620px;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.compare-table th,
+.compare-table td {
+    padding: 15px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--compare-border);
+}
+
+.compare-table thead th {
+    background: rgba(148, 163, 184, 0.12);
+    font-weight: 700;
+}
+
+.compare-table tbody th {
+    font-weight: 600;
+}
+
+.compare-table tbody tr:last-child > * {
+    border-bottom: 0;
+}
+
+.compare-result {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.compare-result.pass {
+    color: #065f46;
+    background: #d1fae5;
+}
+
+.compare-result.fail {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.compare-evidence {
+    padding: 20px;
+    margin-top: 20px;
+    border: 1px solid var(--compare-border);
+    border-radius: 12px;
+}
+
+.compare-evidence h3 {
+    font-size: 17px;
+    margin-bottom: 16px;
+}
+
+.compare-evidence code {
+    display: block;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: #111827;
+    color: #e2e8f0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+}
+
+.compare-limitations {
+    padding-left: 22px;
+    line-height: 1.9;
+    margin-bottom: 0;
+}
+
+.compare-scroll-hint {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .compare-page {
+        gap: 16px;
+    }
+
+    .compare-stats,
+    .compare-image-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .compare-intro,
+    .compare-section,
+    .compare-stat {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .compare-intro h2 {
+        font-size: 22px;
+    }
+
+    .compare-section h2 {
+        font-size: 19px;
+    }
+
+    .compare-figure {
+        padding: 12px;
+    }
+
+    .compare-scroll-hint {
+        display: block;
+        font-size: 12px;
+    }
+
+    .compare-phone {
+        max-width: 260px;
+    }
+}

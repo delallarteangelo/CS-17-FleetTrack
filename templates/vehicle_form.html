@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | FleetTrack{% endblock %}
+{% block page_name %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>Enter the vehicle information below.</p>
+    </div>
+
+    <a href="{{ url_for('vehicles.vehicle_list') }}"
+       class="secondary-button">
+        <i class="bi bi-arrow-left"></i>
+        Back to Vehicles
+    </a>
+
+</div>
+
+<div class="panel vehicle-form-panel">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <div class="vehicle-form-grid">
+
+            <div class="form-group">
+                <label>Vehicle Name *</label>
+
+                <input class="dark-input"
+                       type="text"
+                       name="vehicle_name"
+                       value="{{ request.form.get('vehicle_name', vehicle['vehicle_name'] if vehicle else '') }}"
+                       placeholder="e.g. Delivery Van 01"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Plate Number *</label>
+
+                <input class="dark-input"
+                       type="text"
+                       name="plate_number"
+                       value="{{ request.form.get('plate_number', vehicle['plate_number'] if vehicle else '') }}"
+                       placeholder="e.g. ABC 1234"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle Type *</label>
+
+                <select class="dark-input"
+                        name="vehicle_type"
+                        required>
+
+                    <option value="">Select vehicle type</option>
+
+                    {% for item in ['Jeepney', 'Delivery Van', 'Truck', 'Pickup', 'Other'] %}
+                    <option value="{{ item }}"
+                        {% if request.form.get('vehicle_type', vehicle['vehicle_type'] if vehicle else '') == item %}
+                        selected
+                        {% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Make / Model *</label>
+
+                <input class="dark-input"
+                       type="text"
+                       name="make_model"
+                       value="{{ request.form.get('make_model', vehicle['make_model'] if vehicle else '') }}"
+                       placeholder="e.g. Toyota HiAce"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Manufacturing Year *</label>
+
+                <input class="dark-input"
+                       type="number"
+                       name="year"
+                       min="1900"
+                       max="2100"
+                       value="{{ request.form.get('year', vehicle['year'] if vehicle else '') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Fuel Type *</label>
+
+                <select class="dark-input"
+                        name="fuel_type"
+                        required>
+
+                    <option value="">Select fuel type</option>
+
+                    {% for item in ['Diesel', 'Gasoline'] %}
+                    <option value="{{ item }}"
+                        {% if request.form.get('fuel_type', vehicle['fuel_type'] if vehicle else '') == item %}
+                        selected
+                        {% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Current Odometer (km) *</label>
+
+                <input class="dark-input"
+                       type="number"
+                       name="current_odometer"
+                       min="0"
+                       step="0.1"
+                       value="{{ request.form.get('current_odometer', vehicle['current_odometer'] if vehicle else '0') }}"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle Status *</label>
+
+                <select class="dark-input"
+                        name="status"
+                        required>
+
+                    {% for item in ['Active', 'Inactive', 'Under Maintenance'] %}
+                    <option value="{{ item }}"
+                        {% if request.form.get('status', vehicle['status'] if vehicle else 'Active') == item %}
+                        selected
+                        {% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <a href="{{ url_for('vehicles.vehicle_list') }}"
+               class="secondary-button">
+                Cancel
+            </a>
+
+            <button type="submit" class="primary-button">
+                <i class="bi bi-check-lg"></i>
+
+                {% if vehicle %}
+                    Save Changes
+                {% else %}
+                    Register Vehicle
+                {% endif %}
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

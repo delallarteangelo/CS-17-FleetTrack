@@ -1,0 +1,726 @@
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FleetTrack System Architecture</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --muted: #a5b4c7;
+            --border: #475569;
+        }
+
+        [data-theme="light"] {
+            color-scheme: light;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text: #172033;
+            --muted: #475569;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1, h2, h3, p {
+            margin-top: 0;
+        }
+
+        h1 {
+            font-size: clamp(25px, 4vw, 36px);
+        }
+
+        p {
+            color: var(--muted);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 12px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:focus-visible, a:focus-visible {
+            outline: 3px solid #3b82f6;
+            outline-offset: 4px;
+        }
+
+        section {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 24px 0;
+        }
+
+        .layer {
+            border: 1px solid var(--border);
+            border-left: 5px solid var(--accent);
+            border-radius: 12px;
+            padding: 20px;
+            background: var(--bg);
+        }
+
+        .layer h3 {
+            margin-bottom: 4px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .node {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .node strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .node small {
+            color: var(--muted);
+        }
+
+        .arrow {
+            text-align: center;
+            color: var(--muted);
+            padding: 10px;
+            font-size: 22px;
+        }
+
+        .users {
+            --accent: #94a3b8;
+        }
+
+        .presentation {
+            --accent: #3b82f6;
+        }
+
+        .application {
+            --accent: #a855f7;
+        }
+
+        .services {
+            --accent: #14b8a6;
+        }
+
+        .storage {
+            --accent: #22c55e;
+        }
+
+        .external {
+            --accent: #f59e0b;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 3px;
+        }
+
+        .flow {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .flow-step {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            padding: 16px;
+        }
+
+        .flow-step strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .flow-step p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .stage {
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-top: 4px solid #14b8a6;
+            border-radius: 10px;
+            background: var(--bg);
+        }
+
+        .stage-number {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--muted);
+        }
+
+        .stage h3 {
+            margin: 8px 0;
+        }
+
+        .stage p {
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .note {
+            border-left: 4px solid #f59e0b;
+            background: var(--bg);
+            padding: 16px;
+            border-radius: 6px;
+            margin-top: 18px;
+        }
+
+        code {
+            overflow-wrap: anywhere;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            section, .layer {
+                padding: 16px;
+            }
+
+            .pipeline, .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<main>
+
+    <header>
+        <div>
+            <h1>FleetTrack System Architecture</h1>
+            <p>Vehicle Fuel and Maintenance Management System</p>
+        </div>
+
+        <button id="themeButton" type="button">
+            Switch to Light Mode
+        </button>
+    </header>
+
+    <section>
+        <h2>01 — Architecture Overview</h2>
+        <p>
+            A layered Python web application with centralized
+            business rules, persistent storage and external API integration.
+        </p>
+
+        <div class="layer users">
+            <h3>User Layer</h3>
+
+            <div class="grid">
+                <div class="node">
+                    <strong>Fleet Owner</strong>
+                    <small>Administration and analytics</small>
+                </div>
+
+                <div class="node">
+                    <strong>Driver</strong>
+                    <small>Assigned vehicles and fuel logs</small>
+                </div>
+
+                <div class="node">
+                    <strong>Mechanic</strong>
+                    <small>Maintenance operations</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↕</div>
+
+        <div class="layer presentation">
+            <h3>Presentation Layer</h3>
+            <p>HTML, CSS, JavaScript and Jinja2</p>
+
+            <div class="grid">
+                <div class="node">Dashboard</div>
+                <div class="node">Fuel Management</div>
+                <div class="node">Maintenance</div>
+                <div class="node">Reports</div>
+                <div class="node">Pipeline Monitor</div>
+                <div class="node">AI Comparison</div>
+            </div>
+        </div>
+
+        <div class="arrow">↕ HTTP / HTML / JSON</div>
+
+        <div class="layer application">
+            <h3>Application Layer</h3>
+            <p>Python and Flask Blueprints</p>
+
+            <div class="grid">
+                <div class="node">
+                    <strong>Authentication</strong>
+                    <small>Sessions and password hashing</small>
+                </div>
+
+                <div class="node">
+                    <strong>Authorization</strong>
+                    <small>Roles and vehicle permissions</small>
+                </div>
+
+                <div class="node">
+                    <strong>Web Routes</strong>
+                    <small>Forms, validation and responses</small>
+                </div>
+
+                <div class="node">
+                    <strong>REST API</strong>
+                    <small>JSON endpoints and status codes</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↕ Function calls</div>
+
+        <div class="layer services">
+            <h3>Business and Service Layer</h3>
+
+            <div class="grid">
+                <div class="node">
+                    <strong>Models</strong>
+                    <small>Users, vehicles, fuel and maintenance</small>
+                </div>
+
+                <div class="node">
+                    <strong>Expense Analytics</strong>
+                    <small>OOP, polymorphism and recursion</small>
+                </div>
+
+                <div class="node">
+                    <strong>Data Pipeline</strong>
+                    <small>Six processing stages</small>
+                </div>
+
+                <div class="node">
+                    <strong>Holiday Advisory</strong>
+                    <small>External API and cache handling</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="arrow">↕ SQL / HTTPS</div>
+
+        <div class="grid">
+
+            <div class="layer storage">
+                <h3>Data Storage</h3>
+
+                <div class="node">
+                    <strong>SQLite</strong>
+                    <small>11 database tables</small>
+                </div>
+
+                <p>
+                    Users, vehicles, fuel logs, maintenance,
+                    assignments, audit logs, pipeline results
+                    and holiday cache.
+                </p>
+            </div>
+
+            <div class="layer external">
+                <h3>External Service</h3>
+
+                <div class="node">
+                    <strong>Nager.Date API</strong>
+                    <small>Philippine public holidays</small>
+                </div>
+
+                <p>
+                    HTTPS requests, response validation,
+                    timeouts, 24-hour caching and fallback.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="note">
+            The holiday advisory service communicates with both
+            the external API and SQLite cache. Other business
+            operations use the local database.
+        </div>
+
+    </section>
+
+    <section>
+        <h2>02 — Architecture Legend</h2>
+
+        <div class="legend">
+            <span class="users"><i class="dot"></i>Users</span>
+            <span class="presentation"><i class="dot"></i>Presentation</span>
+            <span class="application"><i class="dot"></i>Application</span>
+            <span class="services"><i class="dot"></i>Business services</span>
+            <span class="storage"><i class="dot"></i>Storage</span>
+            <span class="external"><i class="dot"></i>External services</span>
+        </div>
+
+        <p style="margin-top:16px">
+            ↕ represents two-way communication.
+            Numbered stages indicate execution order.
+        </p>
+    </section>
+
+    <section>
+        <h2>03 — Data Processing Pipeline</h2>
+        <p>Fuel and maintenance records are transformed into verified analytics.</p>
+
+        <div class="pipeline">
+
+            <div class="stage">
+                <span class="stage-number">STAGE 01</span>
+                <h3>Acquire</h3>
+                <p>Retrieve records from SQLite.</p>
+                <code>pipeline/acquire.py</code>
+            </div>
+
+            <div class="stage">
+                <span class="stage-number">STAGE 02</span>
+                <h3>Validate</h3>
+                <p>Check types, dates, amounts and references.</p>
+                <code>pipeline/validate.py</code>
+            </div>
+
+            <div class="stage">
+                <span class="stage-number">STAGE 03</span>
+                <h3>Clean</h3>
+                <p>Normalize values and organize valid records.</p>
+                <code>pipeline/clean.py</code>
+            </div>
+
+            <div class="stage">
+                <span class="stage-number">STAGE 04</span>
+                <h3>Process</h3>
+                <p>Calculate expenses and verify aggregate totals.</p>
+                <code>pipeline/process.py</code>
+            </div>
+
+            <div class="stage">
+                <span class="stage-number">STAGE 05</span>
+                <h3>Store</h3>
+                <p>Save analytics to SQLite and export JSON.</p>
+                <code>pipeline/store.py</code>
+            </div>
+
+            <div class="stage">
+                <span class="stage-number">STAGE 06</span>
+                <h3>Serve</h3>
+                <p>Retrieve verified analytics for API delivery.</p>
+                <code>pipeline/serve.py</code>
+            </div>
+
+        </div>
+
+        <div class="note">
+            Execution monitoring records stage counts, duration,
+            status and errors. Failed executions are not served
+            as successful analytics.
+        </div>
+
+        <p style="margin-top:18px">
+            Execution command:
+            <code>python -m pipeline.run</code>
+        </p>
+    </section>
+
+    <section>
+        <h2>04 — Deployment Workflow</h2>
+        <p>Planned release workflow for the hosted application.</p>
+
+        <div class="flow">
+
+            <div class="flow-step">
+                <strong>1. Local Development</strong>
+                <p>Python, VS Code and virtual environment.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>2. Automated Testing</strong>
+                <p>188 tests passed in the recorded regression run.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>3. GitHub Repository</strong>
+                <p>Version-controlled code, documentation and contributions.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>4. Hosting Environment</strong>
+                <p>Install dependencies and configure environment variables.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>5. Application Startup</strong>
+                <p>Production WSGI server, Flask and persistent SQLite storage.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>6. Live Application</strong>
+                <p>HTTPS access, health checks and deployment verification.</p>
+            </div>
+
+        </div>
+
+        <div class="note">
+            Hosting provider, public URL and persistent storage
+            configuration must be verified during deployment.
+        </div>
+    </section>
+
+    <section>
+        <h2>05 — Runtime Flow: Fuel Logging</h2>
+
+        <div class="flow">
+
+            <div class="flow-step">
+                <strong>1. User submits fuel entry</strong>
+                <p>Vehicle, date, odometer, liters and price.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>2. Security checks</strong>
+                <p>Session, role, CSRF and vehicle access validation.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>3. Business validation</strong>
+                <p>Numeric values, active vehicle and odometer consistency.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>4. Fuel model</strong>
+                <p>Calculate total cost and begin database transaction.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>5. SQLite persistence</strong>
+                <p>Insert fuel record, update odometer and record audit activity.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>6. User response</strong>
+                <p>Redirect with confirmation and display updated fuel records.</p>
+            </div>
+
+        </div>
+
+        <div class="note">
+            Invalid submissions return validation feedback
+            instead of creating invalid fuel records.
+        </div>
+    </section>
+
+    <section>
+        <h2>06 — Runtime Flow: Holiday Advisory</h2>
+
+        <div class="flow">
+
+            <div class="flow-step">
+                <strong>1. Open maintenance page</strong>
+                <p>Fleet owner or mechanic requests maintenance schedules.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>2. Identify eligible schedules</strong>
+                <p>Select upcoming, active, date-based maintenance schedules.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>3. Check SQLite holiday cache</strong>
+                <p>Reuse valid cached data within its 24-hour lifetime.</p>
+            </div>
+
+            <div class="arrow">↓ If refresh is needed</div>
+
+            <div class="flow-step">
+                <strong>4. Request Nager.Date API</strong>
+                <p>Fetch Philippine holidays with configured timeouts.</p>
+                <code>GET /api/v3/PublicHolidays/{year}/PH</code>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>5. Validate and cache</strong>
+                <p>Validate response structure and store successful results.</p>
+            </div>
+
+            <div class="arrow">↓</div>
+
+            <div class="flow-step">
+                <strong>6. Display advisory</strong>
+                <p>Compare maintenance dates with holidays and show conflicts.</p>
+            </div>
+
+        </div>
+
+        <div class="note">
+            A fresh cache skips the external request.
+            If the provider fails, the application uses stale
+            cached data when available or displays an unavailable
+            advisory. Maintenance operations remain accessible.
+            Schedules are not automatically changed.
+        </div>
+    </section>
+
+    <section>
+        <h2>07 — Reliability and Security</h2>
+
+        <div class="grid">
+            <div class="node">
+                <strong>Authentication</strong>
+                <small>Hashed passwords and validated sessions</small>
+            </div>
+
+            <div class="node">
+                <strong>Authorization</strong>
+                <small>Role-based and vehicle-level permissions</small>
+            </div>
+
+            <div class="node">
+                <strong>Database Integrity</strong>
+                <small>Foreign keys, constraints and transactions</small>
+            </div>
+
+            <div class="node">
+                <strong>Automated Testing</strong>
+                <small>188 passing tests in recorded execution</small>
+            </div>
+
+            <div class="node">
+                <strong>Error Handling</strong>
+                <small>Custom exceptions and friendly responses</small>
+            </div>
+
+            <div class="node">
+                <strong>API Resilience</strong>
+                <small>Timeouts, caching and fallback behavior</small>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        FleetTrack · CS-17 · Python Case Study Project · 2026
+    </footer>
+
+</main>
+
+<script>
+    const button = document.getElementById("themeButton");
+
+    button.addEventListener("click", function () {
+        const root = document.documentElement;
+        const dark = root.dataset.theme === "dark";
+
+        root.dataset.theme = dark ? "light" : "dark";
+
+        button.textContent = dark
+            ? "Switch to Dark Mode"
+            : "Switch to Light Mode";
+    });
+</script>
+
+</body>
+</html>

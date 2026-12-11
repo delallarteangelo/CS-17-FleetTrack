@@ -1,0 +1,34 @@
+.architecture-page {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+.architecture-frame {
+    display: block;
+    width: 100%;
+    min-height: 800px;
+    border: 1px solid #475569;
+    border-radius: 14px;
+    background: #0f172a;
+}
+
+.architecture-page .page-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+@media (max-width: 768px) {
+    .architecture-page .btn {
+        width: 100%;
+    }
+
+    .architecture-frame {
+        min-height: 600px;
+        border-radius: 10px;
+    }
+}

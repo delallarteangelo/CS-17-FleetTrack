@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block title %}System Architecture | FleetTrack{% endblock %}
+
+{% block page_name %}System Architecture{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/architecture.css') }}">
+
+<div class="architecture-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>System Architecture</h1>
+            <p>
+                Implemented independent ELEC4 processing pipeline. Explore FleetTrack's components, data flow, deployment workflow and runtime operations.
+            </p>
+        </div>
+
+        <a class="btn btn-primary"
+           href="{{ url_for('architecture.architecture_diagram') }}"
+           target="_blank"
+           rel="noopener">
+
+            <i class="bi bi-arrows-fullscreen"></i>
+            Open Full View
+
+        </a>
+    </div>
+
+    <p>Pipeline endpoints: <code>/api/pipeline/latest</code>, <code>/api/pipeline/results</code>, <code>POST /api/pipeline/run</code>. <a href="{{ url_for('pipeline.pipeline_page') }}">Open pipeline monitoring</a> (fleet owner only).</p>
+
+    <iframe
+        id="architectureFrame"
+        class="architecture-frame"
+        src="{{ url_for('architecture.architecture_diagram') }}"
+        title="FleetTrack interactive system architecture">
+    </iframe>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/architecture.js') }}"
+        defer></script>
+
+{% endblock %}
