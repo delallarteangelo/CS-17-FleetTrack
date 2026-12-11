@@ -1,0 +1,193 @@
+
+{% extends "base.html" %}
+
+{% block title %}Fuel Logs | FleetTrack{% endblock %}
+{% block page_name %}Fuel Logs{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Fuel Management</h1>
+        <p>Monitor fuel consumption and vehicle fuel expenses.</p>
+    </div>
+
+    {% if session.get('role') in ('fleet_owner', 'driver') %}
+    <a href="{{ url_for('fuel.add_fuel') }}"
+       class="primary-button">
+        <i class="bi bi-plus-lg"></i>
+        Add Fuel Log
+    </a>
+    {% endif %}
+
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="fuel-stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-label">TOTAL FUEL EXPENSE</div>
+        <div class="stat-value">
+            ₱{{ "{:,.2f}".format(total_expense) }}
+        </div>
+        <div class="stat-description">All recorded transactions</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">TOTAL FUEL LOGS</div>
+        <div class="stat-value">{{ total_logs }}</div>
+        <div class="stat-description">Recorded fuel transactions</div>
+    </div>
+
+</div>
+
+<div class="panel vehicle-panel">
+
+    <div class="vehicle-toolbar">
+
+        <div>
+            <h3>Fuel Transactions</h3>
+            <p>Fuel purchases recorded for your fleet.</p>
+        </div>
+
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input
+                type="text"
+                id="fuelSearch"
+                placeholder="Search fuel logs..."
+            >
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="data-table" id="fuelTable">
+
+            <thead>
+                <tr>
+                    <th>VEHICLE</th>
+                    <th>DATE</th>
+                    <th>ODOMETER</th>
+                    <th>FUEL (L)</th>
+                    <th>PRICE/LITER</th>
+                    <th>TOTAL COST</th>
+                    {% if session.get('role') in ('fleet_owner', 'driver') %}
+                    <th>ACTIONS</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for log in logs %}
+
+                <tr class="fuel-row">
+
+                    <td>
+                        <div class="vehicle-name">
+                            <div class="vehicle-table-icon">
+                                <i class="bi bi-fuel-pump"></i>
+                            </div>
+
+                            <div>
+                                <strong>{{ log['vehicle_name'] }}</strong>
+                                <span>{{ log['plate_number'] }}</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>{{ log['transaction_date'] }}</td>
+
+                    <td>
+                        {{ "{:,.1f}".format(log['odometer_reading']) }} km
+                    </td>
+
+                    <td>{{ "%.2f"|format(log['fuel_liters']) }}</td>
+
+                    <td>
+                        ₱{{ "%.2f"|format(log['price_per_liter']) }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            ₱{{ "{:,.2f}".format(log['total_cost']) }}
+                        </strong>
+                    </td>
+
+                    {% if session.get('role') in ('fleet_owner', 'driver') %}
+                    <td>
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for(
+                                'fuel.edit_fuel',
+                                log_id=log['id']
+                            ) }}"
+                               class="table-action edit-action">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            {% if session.get('role') == 'fleet_owner' %}
+<form method="POST"
+                                  action="{{ url_for(
+                                      'fuel.delete_fuel',
+                                      log_id=log['id']
+                                  ) }}"
+                                  onsubmit="return confirm('Delete this fuel transaction?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="table-action delete-action">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </form>
+{% endif %}
+
+                        </div>
+                    </td>
+                    {% endif %}
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-table">
+                        <i class="bi bi-fuel-pump"></i>
+                        <strong>No fuel transactions recorded</strong>
+                        <span>
+                            Start recording fuel purchases for your vehicles.
+                        </span>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div id="fuelNoResults" class="search-empty" hidden>
+            No matching fuel transactions found.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

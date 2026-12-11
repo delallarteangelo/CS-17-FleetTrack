@@ -1,0 +1,539 @@
+
+{% extends "base.html" %}
+
+{% block title %}Maintenance | FleetTrack{% endblock %}
+{% block page_name %}Maintenance{% endblock %}
+
+{% macro status_header(focus_id=none) %}
+    {% set next_sort = 'desc' if status_sort == 'asc' else 'asc' %}
+    {% set next_label = 'Upcoming first' if next_sort == 'desc' else 'Due / Overdue first' %}
+    <th scope="col" aria-sort="{{ 'ascending' if status_sort == 'asc' else 'descending' if status_sort == 'desc' else 'none' }}">
+        <a class="table-sort-link{{ ' is-sorted' if status_sort else '' }}" href="{{ url_for('maintenance.maintenance_list', q=search, vehicle_type=selected_type, status=selected_status, status_sort=next_sort, vehicle_id=focus_id) }}" aria-label="Sort maintenance status: {{ next_label }}" title="Sort status: {{ next_label }}">
+            STATUS <i class="bi {{ 'bi-arrow-up' if status_sort == 'asc' else 'bi-arrow-down' if status_sort == 'desc' else 'bi-arrow-down-up' }}" aria-hidden="true"></i>
+        </a>
+    </th>
+{% endmacro %}
+
+{% block content %}
+
+
+<!-- ====================================== -->
+<!-- PAGE HEADER -->
+<!-- ====================================== -->
+
+<div class="page-heading maintenance-page-heading">
+
+    <div>
+
+        <h1>{{ "Maintenance Management" if mechanic else "Maintenance" }}</h1>
+
+        <p>
+            Monitor vehicle maintenance schedules
+            and upcoming service requirements.
+        </p>
+
+    </div>
+
+
+    <!-- HEADER ACTIONS -->
+
+    <div class="maintenance-header-actions">
+
+        <!-- MAINTENANCE HISTORY -->
+
+        <a href="{{ url_for('maintenance.maintenance_history') }}"
+           class="secondary-button">
+
+            <i class="bi bi-clock-history"></i>
+
+            Maintenance History
+
+        </a>
+
+
+        <!-- ADD MAINTENANCE -->
+
+        {% if session.get('role') in ('fleet_owner', 'mechanic') %}
+
+            <a href="{{ url_for('maintenance.add_maintenance') }}"
+               class="primary-button">
+
+                <i class="bi bi-plus-lg"></i>
+
+                Add Maintenance
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- STATISTIC CARDS -->
+<!-- ====================================== -->
+
+<div class="maintenance-stats-grid">
+    {% if mechanic %}
+    <div class="stat-card"><div class="stat-value">{{ active_count }}</div><div class="stat-title">Active Vehicles</div></div>
+    <div class="stat-card"><div class="stat-value">{{ servicing_count }}</div><div class="stat-title">Under Maintenance</div></div>
+    {% endif %}
+
+
+    <!-- ACTIVE SCHEDULES -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon blue">
+
+                <i class="bi bi-tools"></i>
+
+            </div>
+
+            <span class="stat-category">
+                MAINTENANCE
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+
+            {{ total_schedules }}
+
+        </div>
+
+        <div class="stat-title">
+
+            Active Schedules
+
+        </div>
+
+        <div class="stat-description">
+
+            Registered maintenance schedules
+
+        </div>
+
+    </div>
+
+
+    <!-- MAINTENANCE ALERTS -->
+
+    <div class="stat-card">
+
+        <div class="stat-top">
+
+            <div class="stat-icon
+                {{ 'red' if total_alerts > 0 else 'green' }}">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+            </div>
+
+            <span class="stat-category">
+                ALERTS
+            </span>
+
+        </div>
+
+        <div class="stat-value">
+
+            {{ total_alerts }}
+
+        </div>
+
+        <div class="stat-title">
+
+            Due / Overdue Maintenance
+
+        </div>
+
+        <div class="stat-description">
+
+            {% if total_alerts > 0 %}
+
+                Maintenance schedules requiring attention
+
+            {% else %}
+
+                No scheduled maintenance currently due
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ====================================== -->
+<!-- MAINTENANCE SCHEDULES -->
+<!-- ====================================== -->
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+
+            <h3>Maintenance Schedules</h3>
+
+            <p>
+                Track service intervals for your
+                registered vehicles.
+            </p>
+
+        </div>
+
+        <span class="panel-icon">
+
+            <i class="bi bi-calendar-check"></i>
+
+        </span>
+
+    </div>
+
+
+    <style>
+    .maintenance-panel { min-width:0; max-width:100%; }
+    .maintenance-filter { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin:16px 0; min-width:0; }
+    .maintenance-filter label { display:flex; flex-direction:column; gap:6px; flex:1 1 160px; min-width:0; }
+    .maintenance-filter input, .maintenance-filter select { background:var(--input-bg, #101827); color:inherit; border:1px solid #344256; border-radius:8px; padding:10px; width:100%; min-width:0; box-sizing:border-box; }
+    .maintenance-filter button,.maintenance-filter a { flex:0 0 auto; }
+    .maintenance-outer { table-layout:fixed; min-width:780px; }
+    .maintenance-outer > tbody > tr > td { overflow-wrap:anywhere; }
+    .maintenance-outer .vehicle-name { min-width:0; }
+    .maintenance-outer .vehicle-name > div { min-width:0; }
+    .maintenance-detail[hidden] { display:none !important; }
+    .maintenance-detail > td { padding:0 !important; }
+    .maintenance-detail-inner { padding:12px; background:rgba(0,0,0,.12); }
+    .maintenance-toggle { background:transparent; border:0; color:inherit; cursor:pointer; padding:8px; }
+    .maintenance-toggle[aria-expanded="true"] i { display:inline-block; transform:rotate(180deg); }
+    .maintenance-toggle:focus-visible { outline:2px solid #60a5fa; }
+    .maintenance-row { cursor:pointer; }
+    .maintenance-row:hover { background:rgba(96,165,250,.05); }
+    .maintenance-status { display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+    .maintenance-session { margin:0; }
+    .maintenance-session button { white-space:normal; width:100%; font-size:11px; padding:9px; }
+    .maintenance-pagination { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px; }
+    @media(max-width:600px) { .maintenance-filter label { flex-basis:100%; } }
+    </style>
+    <form class="maintenance-filter" method="get" action="{{ url_for('maintenance.maintenance_list') }}">
+        <input type="hidden" name="status_sort" value="{{ status_sort }}">
+        <label>Search vehicle<input name="q" type="search" value="{{ search }}" placeholder="Vehicle name or plate number..."></label>
+        <label>Vehicle type<select name="vehicle_type"><option value="">All Vehicle Types</option>{% for kind in vehicle_types %}<option value="{{ kind }}" {% if kind == selected_type %}selected{% endif %}>{{ kind }}</option>{% endfor %}</select></label>
+        {% if mechanic %}<label>Vehicle status<select name="status"><option value="">All statuses</option>{% for state in ['Active','Under Maintenance','Inactive'] %}<option {% if selected_status == state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></label>{% endif %}
+        <button class="primary-button" type="submit"><i class="bi bi-search"></i> Search</button>
+        <a class="secondary-button" href="{{ url_for('maintenance.maintenance_list') }}">Reset</a>
+    </form>
+    {% if groups %}
+    <p class="table-sort-description">Click Status to switch between overdue first and upcoming first.{% if status_sort %} Currently: {{ 'Due / Overdue first' if status_sort == 'asc' else 'Upcoming first' }}.{% endif %}</p>
+    <div class="table-responsive"><table class="data-table maintenance-outer">
+        <colgroup><col style="width:29%"><col style="width:18%"><col style="width:13%"><col style="width:18%">{% if mechanic %}<col style="width:17%">{% endif %}<col style="width:5%"></colgroup>
+        <thead><tr><th>VEHICLE</th><th>TYPE</th><th>SCHEDULES</th>{{ status_header() }}{% if mechanic %}<th>ACTIONS</th>{% endif %}<th aria-label="Expand"></th></tr></thead>
+        <tbody>
+        {% for group in groups %}
+        {% set opened = focus == group.id %}
+        <tr class="maintenance-row" data-detail="maintenance-{{ group.id }}">
+            <td><div class="vehicle-name"><div class="vehicle-table-icon"><i class="bi bi-truck"></i></div><div><strong>{{ group.name }}</strong><span>{{ group.plate }}</span></div></div></td>
+            <td>{{ group.type }}{% if mechanic %}<div class="text-secondary">{{ group.model }} · {{ '{:,.0f}'.format(group.odometer or 0) }} km</div>{% endif %}</td>
+            <td>{{ group.schedules|length }} services</td>
+            <td><div class="maintenance-status">{% if mechanic %}<span class="badge {{ 'bg-success' if group.status == 'Active' else 'bg-warning' if group.status == 'Under Maintenance' else 'bg-secondary' }}">{{ group.status }}</span>{% endif %}{% if group.overdue %}<span class="badge bg-danger">{{ group.overdue }} overdue</span>{% else %}<span class="badge bg-success">Upcoming</span>{% endif %}</div></td>
+            {% if mechanic %}<td>{% if group.status != 'Inactive' %}<form class="maintenance-session" method="post" action="{{ url_for('vehicles.change_status', vehicle_id=group.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="status" value="{{ 'Active' if group.status == 'Under Maintenance' else 'Under Maintenance' }}"><button type="submit" class="primary-button" style="background:{{ '#166534' if group.status == 'Under Maintenance' else '#854d0e' }}">{{ 'Finish Maintenance' if group.status == 'Under Maintenance' else 'Start Maintenance' }}</button></form>{% else %}<span class="text-secondary">Unavailable</span>{% endif %}</td>{% endif %}
+            <td><button type="button" class="maintenance-toggle" aria-label="Toggle schedules for {{ group.name }}" aria-controls="maintenance-{{ group.id }}" aria-expanded="{{ 'true' if opened else 'false' }}"><i class="bi bi-chevron-down"></i></button></td>
+        </tr>
+        <tr class="maintenance-detail" id="maintenance-{{ group.id }}" {% if not opened %}hidden{% endif %}><td colspan="{{ 6 if mechanic else 5 }}"><div class="maintenance-detail-inner">
+            {% if mechanic %}<p class="text-secondary">{{ 'Record each completed service below before finishing maintenance.' if group.status == 'Under Maintenance' else 'Start maintenance to record services.' if group.status == 'Active' else 'Inactive vehicles cannot be serviced.' }}</p>{% endif %}
+            {% if not group.schedules %}<p style="padding:14px">No active schedules for this vehicle.</p>{% endif %}
+            <div class="table-responsive" style="padding:0 14px 14px"><table class="data-table"><thead><tr><th>MAINTENANCE</th><th>SCHEDULE TYPE</th><th>NEXT DUE</th><th>ESTIMATED COST</th>{{ status_header(group.id) }}{% if session.get('role') in ('fleet_owner','mechanic') %}<th>ACTIONS</th>{% endif %}</tr></thead><tbody>
+            {% for schedule in group.schedules %}
+                        <tr>
+
+
+                            <!-- MAINTENANCE NAME -->
+
+                            <td>
+
+                                <strong>
+
+                                    {{ schedule.maintenance_name }}
+
+                                </strong>
+
+                                {% if schedule.notes %}
+
+                                    <div class="text-secondary mt-2">
+
+                                        {{ schedule.notes }}
+
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- SCHEDULE TYPE -->
+
+                            <td>
+
+                                {% if schedule.schedule_type == 'mileage' %}
+
+                                    <span class="badge bg-primary">
+
+                                        <i class="bi bi-speedometer2"></i>
+
+                                        Mileage
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary">
+
+                                        <i class="bi bi-calendar3"></i>
+
+                                        Date-based
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- NEXT DUE -->
+
+                            <td>
+
+                                {% if schedule.schedule_type == 'mileage' %}
+
+                                    <strong>
+
+                                        {% if schedule.next_due_odometer is not none %}
+
+                                            {{ "{:,.0f}".format(
+                                                schedule.next_due_odometer
+                                            ) }} km
+
+                                        {% else %}
+
+                                            Not set
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                    <div class="text-secondary mt-2">
+
+                                        Current:
+
+                                        {{ "{:,.0f}".format(
+                                            schedule.current_odometer or 0
+                                        ) }} km
+
+                                    </div>
+
+                                {% else %}
+
+                                    {{ schedule.next_due_date or 'Not set' }}
+{% if schedule.next_due_date %}<div class="holiday-note" data-date="{{ schedule.next_due_date }}" style="color:#fbbf24;font-size:.8rem"></div>{% endif %}
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ESTIMATED COST -->
+
+                            <td>
+
+                                ₱{{ "{:,.2f}".format(
+                                    schedule.estimated_cost or 0
+                                ) }}
+
+                            </td>
+
+
+                            <!-- STATUS -->
+
+                            <td>
+
+                                {% if schedule.id in alert_ids %}
+
+                                    <span class="badge bg-danger">
+
+                                        <i class="bi bi-exclamation-circle"></i>
+
+                                        Due / Overdue
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-success">
+
+                                        <i class="bi bi-calendar-check"></i>
+
+                                        Upcoming
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <!-- ACTIONS -->
+
+                            {% if session.get('role') in ('fleet_owner', 'mechanic') %}
+
+                                <td>
+
+                                    <div class="action-buttons">
+
+                                        <!-- COMPLETE MAINTENANCE -->
+
+                                        {% if not mechanic or group.status == 'Under Maintenance' %}
+                                        <a href="{{ url_for(
+                                            'maintenance.complete_maintenance',
+                                            schedule_id=schedule.id
+                                        ) }}"
+                                           class="table-action complete-action"
+                                           title="Complete Maintenance"
+                                           aria-label="Complete Maintenance">
+
+                                            <i class="bi bi-check-lg"></i>
+
+                                        </a>
+
+
+                                        {% else %}<span class="text-secondary">Start service first</span>{% endif %}
+                                        <!-- DELETE SCHEDULE -->
+
+                                        {% if session.get('role') == 'fleet_owner' %}
+<form method="POST"
+                                              action="{{ url_for(
+                                                  'maintenance.delete_maintenance',
+                                                  schedule_id=schedule.id
+                                              ) }}"
+                                              onsubmit="return confirm('Delete this maintenance schedule?');">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            <button type="submit"
+                                                    class="table-action delete-action"
+                                                    title="Delete Schedule"
+                                                    aria-label="Delete Schedule">
+
+                                                <i class="bi bi-trash"></i>
+
+                                            </button>
+
+                                        </form>
+{% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            {% endif %}
+
+                        </tr>
+
+            {% endfor %}
+            </tbody></table></div>
+        </div></td></tr>
+        {% endfor %}
+        </tbody></table></div>
+        <nav class="maintenance-pagination" aria-label="Vehicle pages">
+            <span style="margin-right:auto">Showing {{ (page-1)*10+1 }}–{{ [page*10, filtered_count]|min }} of {{ filtered_count }} vehicles</span>
+            {% if page > 1 %}<a class="secondary-button" href="{{ url_for('maintenance.maintenance_list', q=search, vehicle_type=selected_type, status=selected_status, status_sort=status_sort, page=page-1) }}">Previous</a>{% endif %}
+            <span>Page {{ page }} of {{ pages }}</span>
+            {% if page < pages %}<a class="secondary-button" href="{{ url_for('maintenance.maintenance_list', q=search, vehicle_type=selected_type, status=selected_status, status_sort=status_sort, page=page+1) }}">Next</a>{% endif %}
+        </nav>
+    {% elif search or selected_type or selected_status %}
+        <div class="maintenance-empty"><strong>No matching vehicles</strong><span>Try another search or vehicle type.</span></div>
+    {% else %}
+
+
+        <!-- EMPTY STATE -->
+
+        <div class="maintenance-empty">
+
+            <div class="maintenance-empty-icon">
+
+                <i class="bi bi-tools"></i>
+
+            </div>
+
+            <strong>
+
+                No Maintenance Schedules
+
+            </strong>
+
+            <span>
+
+                There are currently no maintenance
+                schedules registered.
+
+            </span>
+
+
+            {% if session.get('role') in ('fleet_owner', 'mechanic') %}
+
+                <a href="{{ url_for('maintenance.add_maintenance') }}"
+                   class="primary-button mt-3">
+
+                    <i class="bi bi-plus-lg"></i>
+
+                    Add First Schedule
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+ document.querySelectorAll('.maintenance-row').forEach(function(row) {
+    const button = row.querySelector('.maintenance-toggle');
+    const detail = document.getElementById(row.dataset.detail);
+    row.addEventListener('click', function(event) {
+        if (event.target.closest('form, a, button:not(.maintenance-toggle)')) return;
+        detail.hidden = !detail.hidden;
+        button.setAttribute('aria-expanded', String(!detail.hidden));
+    });
+ });
+</script>
+<script>
+(async () => {
+    const notes = [...document.querySelectorAll('.holiday-note')];
+    const years = [...new Set(notes.map(n => n.dataset.date.slice(0,4)))];
+    for (const year of years) {
+        try {
+            const response = await fetch({{ url_for('api.holiday_list', year=2000)|tojson }}.replace(/2000$/, year));
+            if (!response.ok) throw Error();
+            const holidays = await response.json();
+            for (const note of notes.filter(n => n.dataset.date.startsWith(year))) {
+                if (holidays[note.dataset.date]) note.textContent = 'Public holiday: ' + holidays[note.dataset.date];
+            }
+        } catch (_) {
+            for (const note of notes.filter(n => n.dataset.date.startsWith(year))) note.textContent = 'Holiday check unavailable';
+        }
+    }
+})();
+</script>
+{% endblock %}

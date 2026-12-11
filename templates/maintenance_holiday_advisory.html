@@ -1,0 +1,323 @@
+{% if holiday_advisory is defined %}
+
+<section class="holiday-advisory-panel"
+         aria-labelledby="holiday-advisory-title">
+
+    <div class="holiday-advisory-header">
+
+        <div class="holiday-advisory-heading">
+
+            <div class="holiday-advisory-icon">
+                <i class="bi bi-calendar-event"
+                   aria-hidden="true"></i>
+            </div>
+
+            <div>
+
+                <h3 id="holiday-advisory-title">
+                    Public Holiday Advisory
+                </h3>
+
+                <p>
+                    Philippine public holidays
+                    and maintenance scheduling
+                </p>
+
+            </div>
+
+        </div>
+
+        {% if holiday_advisory.unavailable_years %}
+
+            <span class="holiday-status holiday-status-warning">
+                Limited availability
+            </span>
+
+        {% elif holiday_advisory.stale_years %}
+
+            <span class="holiday-status holiday-status-warning">
+                Cached data may be outdated
+            </span>
+
+        {% elif not holiday_advisory.checked_years %}
+
+            <span class="holiday-status holiday-status-neutral">
+                Not applicable
+            </span>
+
+        {% else %}
+
+            <span class="holiday-status holiday-status-success">
+                Up to date
+            </span>
+
+        {% endif %}
+
+    </div>
+
+    <div class="holiday-advisory-metrics">
+
+        <div class="holiday-metric">
+
+            <span>Eligible Schedules</span>
+
+            <strong>
+                {{ holiday_advisory.eligible_schedules }}
+            </strong>
+
+        </div>
+
+        <div class="holiday-metric">
+
+            <span>Holiday Conflicts</span>
+
+            <strong>
+                {{ holiday_advisory.total_advisories }}
+            </strong>
+
+        </div>
+
+        <div class="holiday-metric">
+
+            <span>Years Checked</span>
+
+            <strong>
+                {{ holiday_advisory.checked_years | join(', ')
+                   or 'None' }}
+            </strong>
+
+        </div>
+
+    </div>
+
+    {% if holiday_advisory.unavailable_years %}
+
+        <div class="holiday-notice holiday-notice-warning">
+
+            <i class="bi bi-exclamation-triangle"
+               aria-hidden="true"></i>
+
+            <div>
+
+                <strong>
+                    Holiday information is temporarily unavailable
+                </strong>
+
+                <p>
+                    Unable to verify public holidays for
+                    {{ holiday_advisory.unavailable_years | join(', ') }}.
+                    Maintenance scheduling remains available.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    {% if holiday_advisory.stale_years %}
+
+        <div class="holiday-notice holiday-notice-warning">
+
+            <i class="bi bi-clock-history"
+               aria-hidden="true"></i>
+
+            <div>
+
+                <strong>
+                    Previously cached information
+                </strong>
+
+                <p>
+                    Holiday information for
+                    {{ holiday_advisory.stale_years | join(', ') }}
+                    may be outdated.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    {% if holiday_advisory.total_advisories > 0 %}
+
+        <div class="holiday-notice holiday-notice-warning">
+
+            <i class="bi bi-exclamation-circle"
+               aria-hidden="true"></i>
+
+            <div>
+
+                <strong>
+                    Public holiday conflicts detected
+                </strong>
+
+                <p>
+                    Confirm service provider availability
+                    before your scheduled maintenance.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="holiday-conflict-list">
+
+            {% for advisory in holiday_advisory.advisories.values() %}
+
+                <div class="holiday-conflict-item">
+
+                    <div>
+
+                        <strong>
+                            {{ advisory.vehicle_name }}
+                        </strong>
+
+                        <span>
+                            {{ advisory.plate_number }}
+                        </span>
+
+                        <strong class="holiday-maintenance-name">
+                            {{ advisory.maintenance_name }}
+                        </strong>
+
+                        <span>
+                            Due: {{ advisory.formatted_due_date }}
+                        </span>
+
+                    </div>
+
+                    <div>
+
+                        {% for holiday in advisory.holidays %}
+
+                            <strong class="holiday-conflict-name">
+                                {{ holiday.name }}
+                            </strong>
+
+                            {% if holiday.local_name | trim | lower
+                                != holiday.name | trim | lower %}
+
+                                <span>
+                                    {{ holiday.local_name }}
+                                </span>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% if advisory.is_stale %}
+
+                            <span>
+                                Cached data may be outdated
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+    {% elif not holiday_advisory.checked_years %}
+
+        <div class="holiday-notice holiday-notice-neutral">
+
+            <i class="bi bi-info-circle"
+               aria-hidden="true"></i>
+
+            <div>
+
+                <strong>
+                    No eligible maintenance schedules
+                </strong>
+
+                <p>
+                    Holiday advisories apply to upcoming
+                    date-based maintenance schedules
+                    within this year and next year.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% elif not holiday_advisory.unavailable_years
+            and not holiday_advisory.stale_years %}
+
+        <div class="holiday-notice holiday-notice-success">
+
+            <i class="bi bi-check-circle"
+               aria-hidden="true"></i>
+
+            <div>
+
+                <strong>
+                    No holiday conflicts detected
+                </strong>
+
+                <p>
+                    None of the eligible maintenance schedules
+                    match the available public holiday dates.
+                </p>
+
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="holiday-advisory-footer">
+
+        <span>
+            <i class="bi bi-globe"
+               aria-hidden="true"></i>
+
+            Data provider: {{ holiday_advisory.provider }}
+        </span>
+
+        {% for year, details in holiday_advisory.year_results.items() %}
+
+            <span>
+
+                {{ year }}:
+
+                {% if details.source == 'cache' %}
+
+                    Cached information
+
+                {% elif details.source == 'external' %}
+
+                    External API
+
+                {% elif details.source == 'stale_cache' %}
+
+                    Outdated cache
+
+                {% elif details.source == 'external_uncached' %}
+
+                    External API (not cached)
+
+                {% else %}
+
+                    Unavailable
+
+                {% endif %}
+
+                &middot; {{ details.record_count }} holidays
+
+            </span>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}

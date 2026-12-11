@@ -1,0 +1,10 @@
+test_cross_year (tests.test_holidays.HolidayTests.test_cross_year) ... ok
+test_fetch_filter_cache_and_check (tests.test_holidays.HolidayTests.test_fetch_filter_cache_and_check) ... ok
+test_malformed_response (tests.test_holidays.HolidayTests.test_malformed_response) ... ok
+test_timeout (tests.test_holidays.HolidayTests.test_timeout) ... ok
+test_year_boundary (tests.test_holidays.HolidayTests.test_year_boundary) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+OK
