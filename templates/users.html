@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}User Management | FleetTrack{% endblock %}
+{% block page_name %}User Management{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <h1>User Management</h1>
+        <p>Manage drivers, mechanics and vehicle assignments.</p>
+    </div>
+    <div class="action-buttons">
+        <a class="secondary-button" href="{{ url_for('users.audit') }}">Activity Log</a>
+        <a class="primary-button" href="{{ url_for('users.manage_user') }}"><i class="bi bi-person-plus"></i> Add User</a>
+    </div>
+</div>
+<div class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Users</h3>
+            <p>Total users: {{ stats.total_users }} · Drivers: {{ stats.total_drivers }} · Mechanics: {{ stats.total_mechanics }}</p>
+        </div>
+        <span class="panel-icon"><i class="bi bi-people"></i></span>
+    </div>
+    <form id="userFilterForm" class="user-filter-form" method="get" action="{{ url_for('users.user_list') }}" role="search" aria-label="Filter users">
+        <div class="user-filter-field user-filter-search">
+            <label for="userSearch">Search users</label>
+            <div class="search-box">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input id="userSearch" type="search" name="q" value="{{ search }}" placeholder="Search by name or email...">
+            </div>
+        </div>
+        <div class="user-filter-field user-filter-role">
+            <label for="userRoleFilter">Role</label>
+            <select id="userRoleFilter" name="role">
+                <option value=""{% if not selected_role %} selected{% endif %}>All Roles</option>
+                {% for value, label in [('fleet_owner', 'Fleet Owner'), ('driver', 'Driver'), ('mechanic', 'Mechanic')] %}
+                <option value="{{ value }}"{% if selected_role == value %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="user-filter-actions">
+            <button class="primary-button" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+            <a class="secondary-button" href="{{ url_for('users.user_list') }}">Reset</a>
+        </div>
+    </form>
+    <div class="table-responsive">
+        <table class="data-table users-table">
+            <thead>
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Vehicles</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>{{ u.full_name }}</td>
+                    <td>{{ u.email }}</td>
+                    <td>{{ u.role|replace('_',' ')|title }}</td>
+                    <td>{{ 'Active' if u.is_active else 'Inactive' }}</td>
+                    <td>{{ 'All vehicles' if u.role in ('mechanic', 'fleet_owner') else u.assigned_vehicle_count }}</td>
+                    <td>{% if u.role != 'fleet_owner' %}<a class="secondary-button" href="{{ url_for('users.manage_user', user_id=u.id) }}">Manage</a>{% else %}Protected{% endif %}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty-table">{{ 'No users match your search or role filter.' if search or selected_role else 'No users found.' }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <nav class="table-pagination" aria-label="User pages">
+        <span class="table-pagination-summary">Showing {{ first_user }}–{{ last_user }} of {{ filtered_total }} users</span>
+        <div class="table-pagination-controls">
+            {% if page > 1 %}
+            <a class="pagination-page" href="{{ url_for('users.user_list', q=search, role=selected_role, page=page-1) }}" rel="prev"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</a>
+            {% else %}<span class="pagination-page is-disabled" aria-disabled="true"><i class="bi bi-chevron-left" aria-hidden="true"></i> Previous</span>{% endif %}
+            {% if page_numbers.start > 1 %}
+            <a class="pagination-page" href="{{ url_for('users.user_list', q=search, role=selected_role, page=1) }}" aria-label="Page 1">1</a>
+            {% if page_numbers.start > 2 %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+            {% endif %}
+            {% for number in page_numbers %}
+            {% if number == page %}<span class="pagination-page" aria-current="page" aria-label="Page {{ number }}">{{ number }}</span>
+            {% else %}<a class="pagination-page" href="{{ url_for('users.user_list', q=search, role=selected_role, page=number) }}" aria-label="Page {{ number }}">{{ number }}</a>{% endif %}
+            {% endfor %}
+            {% if page_numbers.stop <= pages %}
+            {% if page_numbers.stop < pages %}<span class="pagination-ellipsis" aria-hidden="true">…</span>{% endif %}
+            <a class="pagination-page" href="{{ url_for('users.user_list', q=search, role=selected_role, page=pages) }}" aria-label="Page {{ pages }}">{{ pages }}</a>
+            {% endif %}
+            {% if page < pages %}
+            <a class="pagination-page" href="{{ url_for('users.user_list', q=search, role=selected_role, page=page+1) }}" rel="next">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+            {% else %}<span class="pagination-page is-disabled" aria-disabled="true">Next <i class="bi bi-chevron-right" aria-hidden="true"></i></span>{% endif %}
+        </div>
+    </nav>
+</div>
+{% endblock %}

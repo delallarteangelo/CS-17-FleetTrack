@@ -1,0 +1,201 @@
+
+{% extends "base.html" %}
+
+{% block title %}Vehicles | FleetTrack{% endblock %}
+{% block page_name %}Vehicles{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Vehicle Management</h1>
+        <p>Manage and monitor your registered fleet vehicles.</p>
+    </div>
+
+    {% if session.get('role') == 'fleet_owner' %}
+    <a href="{{ url_for('vehicles.add_vehicle') }}"
+       class="primary-button">
+        <i class="bi bi-plus-lg"></i>
+        Add Vehicle
+    </a>
+    {% endif %}
+
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="flash-message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<div class="panel vehicle-panel">
+
+    <div class="vehicle-toolbar">
+
+        <div>
+            <h3>Registered Vehicles</h3>
+            <p>All vehicles recorded in your fleet.</p>
+        </div>
+
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input
+                type="text"
+                id="vehicleSearch"
+                placeholder="Search vehicles..."
+            >
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="data-table" id="vehicleTable">
+
+            <thead>
+                <tr>
+                    <th>VEHICLE</th>
+                    <th>PLATE NUMBER</th>
+                    <th>TYPE</th>
+                    <th>FUEL</th>
+                    <th>ODOMETER</th>
+                    <th>STATUS</th>
+
+                    {% if can('vehicles.change_status') %}
+                    <th>ACTIONS</th>
+                    {% endif %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for vehicle in vehicles %}
+
+                <tr class="vehicle-row">
+
+                    <td>
+                        <div class="vehicle-name">
+                            <div class="vehicle-table-icon">
+                                <i class="bi bi-truck"></i>
+                            </div>
+
+                            <div>
+                                <strong>{{ vehicle['vehicle_name'] }}</strong>
+                                <span>{{ vehicle['make_model'] }}</span>
+                            </div>
+                        </div>
+                    </td>
+
+                    <td>{{ vehicle['plate_number'] }}</td>
+
+                    <td>{{ vehicle['vehicle_type'] }}</td>
+
+                    <td>{{ vehicle['fuel_type'] }}</td>
+
+                    <td>
+                        {{ "{:,.1f}".format(vehicle['current_odometer']) }}
+                        km
+                    </td>
+
+                    <td>
+                        <span class="vehicle-status
+                            {% if vehicle['status'] == 'Active' %}
+                                status-active
+                            {% elif vehicle['status'] == 'Inactive' %}
+                                status-inactive
+                            {% else %}
+                                status-maintenance
+                            {% endif %}
+                        ">
+                            {{ vehicle['status'] }}
+                        </span>
+                    </td>
+
+                    {% if can('vehicles.change_status') %}
+                    <td>
+                        {% if session.get('role') == 'mechanic' %}
+                            {% if vehicle['status'] != 'Inactive' %}
+                            <form method="POST" action="{{ url_for('vehicles.change_status', vehicle_id=vehicle['id']) }}" style="display:flex;gap:8px;align-items:center;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if vehicle['status'] == 'Active' %}
+                                <button type="submit" name="status" value="Under Maintenance" class="primary-button" style="background:#45371d;color:#fbbf24;border:1px solid #785b25;white-space:nowrap;">
+                                    <i class="bi bi-wrench"></i> Under Maintenance
+                                </button>
+                                {% elif vehicle['status'] == 'Under Maintenance' %}
+                                <button type="submit" name="status" value="Active" class="primary-button" style="background:#153e35;color:#4ade80;border:1px solid #28634e;white-space:nowrap;">
+                                    <i class="bi bi-check-circle"></i> Complete Maintenance
+                                </button>
+                                {% endif %}
+                            </form>
+                            {% else %}
+                            <span>Owner restricted</span>
+                            {% endif %}
+                        {% else %}
+                        <div class="action-buttons">
+
+                            <a href="{{ url_for(
+                                'vehicles.edit_vehicle',
+                                vehicle_id=vehicle['id']
+                            ) }}" class="table-action edit-action"
+                               title="Edit">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'vehicles.delete_vehicle',
+                                      vehicle_id=vehicle['id']
+                                  ) }}"
+                                  onsubmit="return confirm('Delete this vehicle?');">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="table-action delete-action"
+                                        title="Delete">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </form>
+
+                        </div>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="empty-table">
+                        <i class="bi bi-truck"></i>
+                        <strong>No vehicles registered</strong>
+                        <span>
+                            Add your first fleet vehicle to get started.
+                        </span>
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+        <div id="noSearchResults" class="search-empty" hidden>
+            No matching vehicles found.
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,200 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Slop vs. Engineered | FleetTrack{% endblock %}
+{% block page_name %}Implementation Comparison{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/compare.css') }}">
+
+<div class="compare-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>AI Slop vs. Engineered</h1>
+            <p>From AI-generated prototype to engineered software.</p>
+        </div>
+    </div>
+
+    <section class="compare-intro">
+        <span class="compare-eyebrow">SOFTWARE ENGINEERING CASE STUDY</span>
+        <h2>Same feature. Different engineering practices.</h2>
+        <p>
+            This comparison evaluates the original AI-generated
+            fuel logging prototype against FleetTrack's engineered
+            implementation using visual evidence, source code,
+            and automated tests.
+        </p>
+        <small>Verified test results — December 11, 2026</small>
+    </section>
+
+    <div class="compare-stats">
+
+        <article class="compare-stat baseline">
+            <span>AI Slop</span>
+            <strong>{{ baseline_percentage }}%</strong>
+            <p>{{ baseline_passed }} of {{ total }} expected behaviors</p>
+        </article>
+
+        <article class="compare-stat engineered">
+            <span>Engineered</span>
+            <strong>{{ engineered_percentage }}%</strong>
+            <p>{{ engineered_passed }} of {{ total }} expected behaviors</p>
+        </article>
+
+        <article class="compare-stat">
+            <span>Regression Tests</span>
+            <strong>See test results</strong>
+            <p>All automated tests passed</p>
+        </article>
+
+    </div>
+
+    <section class="compare-section">
+        <h2>Desktop Comparison</h2>
+        <p>Compare the organization, readability and functionality.</p>
+
+        <div class="compare-image-grid">
+
+            <figure class="compare-figure">
+                <figcaption>AI Slop — Desktop</figcaption>
+                <a href="{{ url_for('static', filename='images/comparison/ai-slop/desktop.png') }}"
+                   target="_blank" rel="noopener">
+                    <img src="{{ url_for('static', filename='images/comparison/ai-slop/desktop.png') }}"
+                         alt="AI-generated desktop fuel logging interface"
+                         loading="lazy">
+                </a>
+                <p>Basic form, transaction table and expense calculation.</p>
+            </figure>
+
+            <figure class="compare-figure">
+                <figcaption>Engineered — Desktop</figcaption>
+                <a href="{{ url_for('static', filename='images/comparison/engineered/desktop.png') }}"
+                   target="_blank" rel="noopener">
+                    <img src="{{ url_for('static', filename='images/comparison/engineered/desktop.png') }}"
+                         alt="Engineered FleetTrack desktop fuel records"
+                         loading="lazy">
+                </a>
+                <p>Integrated navigation, statistics and record management.</p>
+            </figure>
+
+        </div>
+    </section>
+
+    <section class="compare-section">
+        <h2>Engineered Desktop Form</h2>
+        <figure class="compare-figure">
+            <img src="{{ url_for('static', filename='images/comparison/engineered/form-desktop.png') }}" alt="Engineered desktop fuel entry form" loading="lazy">
+        </figure>
+    </section>
+
+    <section class="compare-section">
+        <h2>Ten-Criteria Comparison</h2>
+        <p class="compare-scroll-hint">Scroll horizontally to view all columns.</p>
+
+        <div class="compare-table-wrap" tabindex="0"
+             role="region" aria-label="Ten-criteria comparison table">
+
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Criterion</th>
+                        <th scope="col">AI Slop</th>
+                        <th scope="col">Engineered</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for criterion, baseline, engineered in criteria %}
+                    <tr>
+                        <th scope="row">{{ criterion }}</th>
+                        <td>{{ baseline }}</td>
+                        <td>{{ engineered }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+    <section class="compare-section">
+        <h2>Automated Comparison Results</h2>
+        <p>Thirteen selected positive, negative and boundary scenarios.</p>
+
+        <div class="compare-table-wrap" tabindex="0"
+             role="region" aria-label="Automated comparison results">
+
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Test Scenario</th>
+                        <th scope="col">AI Slop</th>
+                        <th scope="col">Engineered</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for scenario, baseline, engineered in scenarios %}
+                    <tr>
+                        <th scope="row">{{ scenario }}</th>
+
+                        <td>
+                            <span class="compare-result {{ 'pass' if baseline else 'fail' }}">
+                                {{ 'Pass' if baseline else 'Fail' }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="compare-result {{ 'pass' if engineered else 'fail' }}">
+                                {{ 'Pass' if engineered else 'Fail' }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="compare-evidence">
+            <h3>Reproduce the results</h3>
+            <code>python -m unittest tests.test_fuel_comparison -v</code>
+            <code>python -m unittest discover -s tests -v</code>
+
+            <p>
+                The supplied fuel comparison scenarios
+                passed during the recorded test run.
+            </p>
+
+            <small>
+                A passing comparison test can confirm an observed
+                weakness in the baseline implementation.
+            </small>
+        </div>
+    </section>
+
+    <section class="compare-section">
+        <h2>Conclusion and Limitations</h2>
+
+        <p>
+            AI-generated code can provide a functional starting point.
+            Engineering practices improve reliability through validation,
+            authentication, persistent storage and automated testing.
+        </p>
+
+        <ul class="compare-limitations">
+            <li>The prototype was created specifically for this comparison.</li>
+            <li>Screenshots use different demonstration datasets.</li>
+            <li>Scores apply only to the selected test scenarios.</li>
+            <li>Accessibility observations are based on visual inspection.</li>
+            <li>Persistence was tested through a separate database connection.</li>
+            <li>Results represent a recorded test run, not live execution.</li>
+        </ul>
+    </section>
+
+</div>
+
+{% endblock %}

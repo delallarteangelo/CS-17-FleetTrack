@@ -1,0 +1,31 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | FleetTrack{% endblock %}
+{% block page_name %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>{{ page_description }}</p>
+    </div>
+</div>
+
+<div class="placeholder-panel">
+
+    <i class="{{ page_icon }}"></i>
+
+    <h2>{{ page_title }} Module</h2>
+
+    <p>
+        This module is currently under development.
+        <br>
+        It will be connected to the FleetTrack database
+        and REST API in the upcoming development phase.
+    </p>
+
+</div>
+
+{% endblock %}

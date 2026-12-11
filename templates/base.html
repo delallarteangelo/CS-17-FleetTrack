@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}FleetTrack{% endblock %}
+    </title>
+
+    <!-- BOOTSTRAP ICONS -->
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- MAIN STYLESHEET -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+<script>try { if (localStorage.getItem("fleettrack.sidebarCollapsed") === "1") document.documentElement.classList.add("sidebar-collapsed"); } catch (_) {}</script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+
+    <!-- ====================================== -->
+    <!-- MOBILE OVERLAY -->
+    <!-- ====================================== -->
+
+    <div class="sidebar-overlay"
+         id="sidebarOverlay">
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- SIDEBAR -->
+    <!-- ====================================== -->
+
+    <aside class="sidebar" id="sidebar">
+
+
+        <!-- BRAND -->
+
+        <div class="brand">
+
+            <div class="brand-icon">
+
+                <i class="bi bi-truck-front-fill"></i>
+
+            </div>
+
+            <div class="brand-text">
+
+                <h2>FleetTrack</h2>
+
+                <span>FLEET MANAGEMENT</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- NAVIGATION LABEL -->
+
+        <div class="sidebar-label">
+
+            MAIN MENU
+
+        </div>
+
+
+        <!-- NAVIGATION LINKS -->
+
+        <nav class="sidebar-nav"
+             aria-label="Main navigation">
+
+
+            <!-- DASHBOARD -->
+
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" aria-label="Dashboard">
+
+                <i class="bi bi-grid-1x2-fill"></i>
+
+                <span>Dashboard</span>
+
+            </a>
+
+
+            <!-- VEHICLES -->
+            {% if session.get("role") != "mechanic" %}
+
+            <a href="{{ url_for('vehicles.vehicle_list') }}"
+               class="nav-link {% if active_page == 'vehicles' %}active{% endif %}" aria-label="Vehicles">
+
+                <i class="bi bi-truck"></i>
+
+                <span>Vehicles</span>
+
+            </a>
+
+
+            {% endif %}
+            <!-- FUEL LOGS -->
+
+            {% if session.get('role') in ('fleet_owner','driver') %}
+<a href="{{ url_for('fuel.fuel_list') }}"
+               class="nav-link {% if active_page == 'fuel' %}active{% endif %}" aria-label="Fuel Logs">
+
+                <i class="bi bi-fuel-pump"></i>
+
+                <span>Fuel Logs</span>
+
+            </a>
+{% endif %}
+
+
+            <!-- MAINTENANCE -->
+
+            {% if session.get('role') in ('fleet_owner','mechanic') %}
+<a href="{{ url_for('maintenance.maintenance_list') }}"
+               class="nav-link {% if active_page == 'maintenance' %}active{% endif %}" aria-label="Maintenance">
+
+                <i class="bi bi-tools"></i>
+
+                <span>Maintenance</span>
+
+            </a>
+{% endif %}
+
+
+            <!-- REPORTS -->
+
+            {% if session.get('role') in ('fleet_owner',) %}
+<a href="{{ url_for('reports.reports_page') }}"
+               class="nav-link {% if active_page == 'reports' %}active{% endif %}" aria-label="Reports">
+
+                <i class="bi bi-bar-chart-line"></i>
+
+                <span>Reports</span>
+
+            </a>
+{% endif %}
+
+        {% if can('users.view') %}<a href="{{ url_for('users.user_list') }}" class="nav-link {% if active_page == 'users' %}active{% endif %}" aria-label="User Management"><i class="bi bi-people"></i><span>User Management</span></a>{% endif %}
+
+        <div class="sidebar-label">SYSTEM INFORMATION</div>
+
+{% if session.get('role') == 'fleet_owner' %}
+
+<a href="{{ url_for('pipeline.pipeline_page') }}"
+   class="nav-link {% if active_page == 'pipeline' %}active{% endif %}"
+   aria-label="Data Pipeline">
+
+    <i class="bi bi-diagram-3"></i>
+    <span>Data Pipeline</span>
+
+</a>
+
+{% endif %}
+
+<a href="{{ url_for('compare.compare_page') }}"
+   class="nav-link {% if active_page == 'compare' %}active{% endif %}"
+   aria-label="AI Comparison">
+
+    <i class="bi bi-columns-gap"></i>
+    <span>AI Comparison</span>
+
+</a>
+
+<a href="{{ url_for('architecture.architecture_page') }}"
+   class="nav-link {% if active_page == 'architecture' %}active{% endif %}"
+   aria-label="System Architecture">
+
+    <i class="bi bi-diagram-2"></i>
+    <span>System Architecture</span>
+
+</a>
+        </nav>
+
+
+        <!-- ================================== -->
+        <!-- SIDEBAR USER PROFILE -->
+        <!-- ================================== -->
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-user-icon">
+
+                <i class="bi bi-person-fill"></i>
+
+            </div>
+
+            <div class="sidebar-user-info">
+
+                <strong>
+
+                    {{ session.get('full_name', 'User') }}
+
+                </strong>
+
+                <span>
+
+                    {{ session.get('role', 'User')
+                        | replace('_', ' ')
+                        | title }}
+
+                </span>
+
+            </div>
+
+
+            <!-- LOGOUT -->
+
+            <form method="POST"
+                  action="{{ url_for('auth.logout') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="icon-button"
+                        title="Logout"
+                        aria-label="Logout">
+
+                    <i class="bi bi-box-arrow-right"></i>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ====================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ====================================== -->
+
+    <main class="main-content">
+
+
+        <!-- TOP NAVIGATION BAR -->
+
+        <header class="topbar">
+
+
+            <!-- TOPBAR LEFT -->
+
+            <div class="topbar-left">
+
+                <button type="button"
+                        class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="true">
+
+                    <i class="bi bi-list"></i>
+
+                </button>
+
+                <div>
+
+                    <span class="breadcrumb">
+
+                        FleetTrack /
+
+                    </span>
+
+                    <strong>
+
+                        {% block page_name %}
+                            Dashboard
+                        {% endblock %}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- TOPBAR RIGHT -->
+
+            <div class="topbar-right">
+
+                <div class="system-status">
+
+                    <span class="status-dot"></span>
+
+                    System Online
+
+                </div>
+
+                <button type="button"
+                        class="icon-button"
+                        aria-label="Notifications"
+                        title="Notifications">
+
+                    <i class="bi bi-bell"></i>
+
+                </button>
+
+                <details class="account-menu">
+                    <summary class="topbar-avatar" aria-label="Account menu" title="Account menu"><i class="bi bi-person-fill"></i></summary>
+                    <div class="account-dropdown">
+                        <strong>{{ session.get('full_name') }}</strong>
+                        <small>{{ session.get('role', '').replace('_', ' ') | title }}</small>
+                        <a href="{{ url_for('auth.settings') }}"><i class="bi bi-gear"></i> Account Settings</a>
+                        <form method="post" action="{{ url_for('auth.logout') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit"><i class="bi bi-box-arrow-right"></i> Log Out</button>
+                        </form>
+                    </div>
+                </details>
+
+            </div>
+
+        </header>
+
+
+        <!-- ================================== -->
+        <!-- DYNAMIC PAGE CONTENT -->
+        <!-- ================================== -->
+
+        <section class="page-content">
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+
+        <!-- ================================== -->
+        <!-- FOOTER -->
+        <!-- ================================== -->
+
+        <footer class="footer">
+
+            FleetTrack &copy; 2026
+
+            <span>
+
+                Vehicle Fuel and Maintenance Management System
+
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- MAIN JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+
+</html>

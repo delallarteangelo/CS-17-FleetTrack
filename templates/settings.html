@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Account Settings | FleetTrack{% endblock %}
+{% block page_name %}Account Settings{% endblock %}
+{% block content %}
+<div class="account-settings">
+    <header class="settings-heading"><h1>Account Settings</h1><p>Manage your login credentials and account security.</p></header>
+    <div class="settings-identity panel"><div class="settings-avatar"><i class="bi bi-person-fill"></i></div><div class="settings-user"><strong>{{ account.full_name }}</strong><p>{{ account.email }}</p><span>{{ account.role.replace('_', ' ') | title }} Account</span></div><i class="bi bi-shield-check settings-shield"></i></div>
+    <div class="settings-grid">
+    <section class="panel">
+        <div class="settings-card-heading"><i class="bi bi-envelope"></i><div><h2>{{ "Personal Information" if account.role == "fleet_owner" else "Email Address" }}</h2><p>Update your login email address.</p></div></div>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="profile">
+            {% if account.role == "fleet_owner" %}
+            <label>Full Name<input class="dark-input" name="full_name" value="{{ account.full_name }}" maxlength="150" required></label>
+            {% endif %}
+            <label>Current Email<input class="dark-input" value="{{ account.email }}" readonly></label>
+            <label>New Email Address<input class="dark-input" type="email" name="email" placeholder="Enter new email address" value="{{ account.email if account.role == 'fleet_owner' else '' }}" autocomplete="email" maxlength="254" required></label>
+            <p>Email must not be registered to another account.</p>
+            <label>Current Password<input class="dark-input" type="password" name="current_password" autocomplete="current-password" required></label>
+            <div class="form-actions"><button class="primary-button" type="submit">{{ "Save Changes" if account.role == "fleet_owner" else "Update Email" }}</button></div>
+        </form>
+    </section>
+    <section class="panel">
+        <div class="settings-card-heading"><i class="bi bi-lock"></i><div><h2>Password &amp; Security</h2><p>Keep your account secure.</p></div></div>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="password">
+            <label>Current Password<input class="dark-input" type="password" name="current_password" autocomplete="current-password" required></label>
+            <label>New Password<input class="dark-input" type="password" name="new_password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+            <label>Confirm New Password<input class="dark-input" type="password" name="confirm_password" autocomplete="new-password" minlength="8" maxlength="128" required></label>
+            <p>Use at least 8 characters.</p>
+            <div class="form-actions"><button class="primary-button" type="submit">Update Password</button></div>
+        </form>
+    </section>
+    </div>
+    <div class="settings-notice"><i class="bi bi-shield-check"></i><div><strong>Account Security</strong><p>Account roles cannot be changed here. Employee names are managed by the Fleet Owner. You must sign in again after saving changes.</p></div></div>
+</div>
+{% endblock %}
