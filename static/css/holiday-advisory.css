@@ -1,0 +1,316 @@
+/* Holiday advisory styles from patch */
+.holiday-advisory-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+    min-width: 0;
+}
+
+.holiday-advisory-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.holiday-advisory-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.holiday-advisory-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--primary);
+    font-size: 23px;
+}
+
+.holiday-advisory-heading h3 {
+    margin: 0 0 5px;
+    color: var(--text-main);
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.holiday-advisory-heading p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ADVISORY STATUS */
+
+.holiday-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.holiday-status-success {
+    background: rgba(34, 197, 94, 0.12);
+    color: var(--success);
+}
+
+.holiday-status-warning {
+    background: rgba(245, 158, 11, 0.12);
+    color: var(--warning);
+}
+
+.holiday-status-neutral {
+    background: var(--bg-hover);
+    color: var(--text-muted);
+}
+
+/* ADVISORY METRICS */
+
+.holiday-advisory-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.holiday-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.holiday-metric span {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.holiday-metric strong {
+    color: var(--text-main);
+    font-size: 24px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* ADVISORY NOTICES */
+
+.holiday-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.holiday-notice > i {
+    font-size: 21px;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.holiday-notice strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.holiday-notice p {
+    margin: 0;
+    color: var(--text-main);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.holiday-notice-success {
+    background: rgba(34, 197, 94, 0.07);
+    border-color: rgba(34, 197, 94, 0.22);
+    color: var(--success);
+}
+
+.holiday-notice-warning {
+    background: rgba(245, 158, 11, 0.07);
+    border-color: rgba(245, 158, 11, 0.25);
+    color: var(--warning);
+}
+
+.holiday-notice-neutral {
+    background: var(--bg-main);
+    color: var(--text-muted);
+}
+
+/* AFFECTED MAINTENANCE SCHEDULES */
+
+.holiday-conflict-list {
+    display: grid;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.holiday-conflict-item {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--warning);
+    border-radius: 10px;
+    padding: 15px;
+}
+
+.holiday-conflict-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.holiday-conflict-item strong {
+    color: var(--text-main);
+    font-size: 14px;
+}
+
+.holiday-conflict-item span {
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.holiday-conflict-item .holiday-conflict-name {
+    color: var(--warning);
+}
+
+/* DATA SOURCE INFORMATION */
+
+.holiday-advisory-footer {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+    padding-top: 16px;
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.holiday-advisory-footer i {
+    margin-right: 5px;
+}
+
+/* INDIVIDUAL TABLE ADVISORY */
+
+.holiday-table-advisory {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    color: var(--warning);
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 8px;
+    max-width: 220px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.holiday-table-advisory i {
+    flex-shrink: 0;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 600px) {
+
+    .holiday-advisory-panel {
+        padding: 16px;
+        border-radius: 12px;
+    }
+
+    .holiday-advisory-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .holiday-advisory-heading h3 {
+        font-size: 16px;
+    }
+
+    .holiday-advisory-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 20px;
+    }
+
+    .holiday-advisory-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .holiday-metric {
+        padding: 12px;
+    }
+
+    .holiday-metric:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .holiday-metric strong {
+        font-size: 22px;
+    }
+
+    .holiday-notice {
+        padding: 12px;
+    }
+
+    .holiday-conflict-item {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .holiday-advisory-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+}
+
+/* HOLIDAY ADVISORY VEHICLE IDENTIFICATION */
+
+.holiday-conflict-item .holiday-maintenance-name {
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+.holiday-conflict-item > div:first-child > strong:first-child {
+    font-size: 15px;
+}
+
+.holiday-conflict-item > div:last-child {
+    justify-content: center;
+}

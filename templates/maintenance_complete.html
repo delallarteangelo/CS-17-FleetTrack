@@ -1,0 +1,365 @@
+
+{% extends "base.html" %}
+
+{% block title %}Complete Maintenance | FleetTrack{% endblock %}
+{% block page_name %}Maintenance{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="page-heading">
+
+    <div>
+        <h1>Complete Maintenance</h1>
+        <p>Record completed maintenance services and actual expenses.</p>
+    </div>
+
+    <a href="{{ url_for('maintenance.maintenance_list') }}"
+       class="secondary-button">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Maintenance
+
+    </a>
+
+</div>
+
+
+<!-- COMPLETION FORM -->
+<div class="panel vehicle-form-panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h3>Maintenance Service Details</h3>
+            <p>Enter the information about the completed service.</p>
+        </div>
+
+        <span class="panel-icon">
+            <i class="bi bi-clipboard-check"></i>
+        </span>
+
+    </div>
+
+
+    <!-- SCHEDULE INFORMATION -->
+    <div class="service-summary">
+
+        <div class="service-summary-item">
+
+            <span>Vehicle</span>
+
+            <strong>
+                {{ schedule.vehicle_name }}
+            </strong>
+
+            <small>{{ schedule.plate_number }}</small>
+
+        </div>
+
+        <div class="service-summary-item">
+
+            <span>Maintenance Type</span>
+
+            <strong>
+                {{ schedule.maintenance_name }}
+            </strong>
+
+        </div>
+
+        <div class="service-summary-item">
+
+            <span>Estimated Cost</span>
+
+            <strong class="text-success">
+
+                ₱{{ "{:,.2f}".format(
+                    schedule.estimated_cost or 0
+                ) }}
+
+            </strong>
+
+        </div>
+
+        <div class="service-summary-item">
+
+            <span>Current Odometer</span>
+
+            <strong>
+
+                {{ "{:,.0f}".format(
+                    schedule.current_odometer or 0
+                ) }} km
+
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <form method="POST"
+          action="{{ url_for(
+              'maintenance.complete_maintenance',
+              schedule_id=schedule.id
+          ) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+
+        <div class="vehicle-form-grid">
+
+            <!-- SERVICE DATE -->
+            <div class="form-group">
+
+                <label for="service_date">
+                    Service Date *
+                </label>
+
+                <input
+                    type="date"
+                    id="service_date"
+                    name="service_date"
+                    class="dark-input"
+                    value="{{ request.form.get('service_date', today) }}"
+                    max="{{ today }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- ODOMETER -->
+            <div class="form-group">
+
+                <label for="odometer_reading">
+                    Odometer Reading (km) *
+                </label>
+
+                <input
+                    type="number"
+                    id="odometer_reading"
+                    name="odometer_reading"
+                    class="dark-input"
+                    min="0"
+                    step="0.1"
+                    value="{{ request.form.get(
+                        'odometer_reading',
+                        schedule.current_odometer or 0
+                    ) }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- ACTUAL COST -->
+            <div class="form-group">
+
+                <label for="actual_cost">
+                    Actual Maintenance Cost (₱) *
+                </label>
+
+                <input
+                    type="number"
+                    id="actual_cost"
+                    name="actual_cost"
+                    class="dark-input"
+                    min="0"
+                    step="0.01"
+                    value="{{ request.form.get(
+                        'actual_cost',
+                        schedule.estimated_cost or 0
+                    ) }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- SERVICE PROVIDER -->
+            <div class="form-group">
+
+                <label for="service_provider">
+                    Service Provider
+                </label>
+
+                <input
+                    type="text"
+                    id="service_provider"
+                    name="service_provider"
+                    class="dark-input"
+                    maxlength="150"
+                    value="{{ request.form.get('service_provider', '') }}"
+                    placeholder="Repair shop or service center"
+                >
+
+            </div>
+
+        </div>
+
+
+        <!-- COST COMPARISON -->
+        <div class="service-cost-comparison">
+
+            <div>
+
+                <span>Estimated Cost</span>
+
+                <strong id="estimatedCost">
+                    ₱{{ "{:,.2f}".format(
+                        schedule.estimated_cost or 0
+                    ) }}
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Actual Cost</span>
+
+                <strong id="actualCostDisplay">
+                    ₱0.00
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Cost Difference</span>
+
+                <strong id="costDifference">
+                    ₱0.00
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- REMARKS -->
+        <div class="form-group">
+
+            <label for="remarks">
+                Service Remarks
+            </label>
+
+            <textarea
+                id="remarks"
+                name="remarks"
+                class="dark-input"
+                rows="4"
+                maxlength="1000"
+                placeholder="Describe the completed service, repairs, or replaced parts..."
+            >{{ request.form.get('remarks', '') }}</textarea>
+
+        </div>
+
+
+        <!-- INFORMATION NOTICE -->
+        <div class="preview-notice">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+                Completing this maintenance schedule will save
+                the service details and actual expenses to the
+                vehicle's maintenance history. The next maintenance
+                schedule will be generated automatically based on
+                the configured service interval.
+            </span>
+
+        </div>
+
+        <!-- FORM ACTIONS -->
+        <div class="form-actions">
+
+            <a href="{{ url_for('maintenance.maintenance_list') }}"
+               class="secondary-button">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="primary-button">
+
+                <i class="bi bi-check-circle"></i>
+                Complete Maintenance
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<script>
+
+    const estimatedCost = Number("{{ schedule.estimated_cost or 0 }}");
+
+    const actualCostInput =
+        document.getElementById("actual_cost");
+
+    const actualCostDisplay =
+        document.getElementById("actualCostDisplay");
+
+    const costDifference =
+        document.getElementById("costDifference");
+
+
+    function formatCurrency(value) {
+
+        return new Intl.NumberFormat("en-PH", {
+            style: "currency",
+            currency: "PHP"
+        }).format(value);
+
+    }
+
+
+    function updateCostComparison() {
+
+        const actualCost =
+            parseFloat(actualCostInput.value) || 0;
+
+        const difference =
+            actualCost - estimatedCost;
+
+        actualCostDisplay.textContent =
+            formatCurrency(actualCost);
+
+        costDifference.textContent =
+            formatCurrency(difference);
+
+        if (difference > 0) {
+
+            costDifference.style.color = "#f87171";
+
+        } else if (difference < 0) {
+
+            costDifference.style.color = "#4ade80";
+
+        } else {
+
+            costDifference.style.color = "#cbd5e1";
+
+        }
+
+    }
+
+
+    actualCostInput.addEventListener(
+        "input",
+        updateCostComparison
+    );
+
+    updateCostComparison();
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,242 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | FleetTrack{% endblock %}
+
+{% block page_name %}Maintenance{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <h1>{{ page_title }}</h1>
+        <p>Register a new vehicle maintenance schedule.</p>
+    </div>
+
+    <a href="{{ url_for('maintenance.maintenance_list') }}" class="secondary-button">
+        <i class="bi bi-arrow-left"></i> Back
+    </a>
+</div>
+
+<div class="panel vehicle-form-panel">
+
+    <form method="POST" action="{{ url_for('maintenance.add_maintenance') }}">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="vehicle-form-grid">
+
+            <div class="form-group">
+                <label>Vehicle *</label>
+                <select name="vehicle_id" class="dark-input" required>
+                    <option value="">Select Vehicle</option>
+
+                    {% for vehicle in vehicles %}
+                    <option value="{{ vehicle.id }}">
+                        {{ vehicle.vehicle_name }} - {{ vehicle.plate_number }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Maintenance Name *</label>
+                <input type="text"
+                       name="maintenance_name"
+                       class="dark-input"
+                       placeholder="e.g. Oil Change"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Schedule Type *</label>
+                <select name="schedule_type" id="schedule_type" class="dark-input" required>
+                    <option value="mileage">Mileage-based</option>
+                    <option value="date">Date-based</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Estimated Cost (₱)</label>
+                <input type="number"
+                       name="estimated_cost"
+                       class="dark-input"
+                       min="0"
+                       step="0.01"
+                       value="0">
+            </div>
+
+        </div>
+
+        <div id="mileage_fields">
+
+            <h3 class="form-section-title">Mileage Schedule</h3>
+
+            <div class="vehicle-form-grid">
+
+                <div class="form-group">
+                    <label>Last Service Odometer (km) *</label>
+                    <input type="number"
+                           name="last_service_odometer"
+                           class="dark-input"
+                           min="0"
+                           step="0.1">
+                </div>
+
+                <div class="form-group">
+                    <label>Maintenance Interval (km) *</label>
+                    <input type="number"
+                           name="interval_km"
+                           class="dark-input"
+                           min="1"
+                           step="0.1"
+                           placeholder="e.g. 5000">
+                </div>
+
+            </div>
+        </div>
+
+        <div id="date_fields" style="display:none;">
+
+            <h3 class="form-section-title">Date Schedule</h3>
+
+            <div class="vehicle-form-grid">
+
+                <div class="form-group">
+                    <label>Last Service Date *</label>
+                    <input type="date"
+                           name="last_service_date"
+                           class="dark-input"
+                           max="{{ today if today is defined else '' }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Maintenance Interval (Days) *</label>
+                    <input type="number"
+                           name="interval_days"
+                           class="dark-input"
+                           min="1"
+                           placeholder="e.g. 90">
+                </div>
+
+            </div>
+        </div>
+
+        <style>
+        .holiday-preview { margin: 18px 0 24px; padding: 16px; border: 1px solid #29394b; border-radius: 10px; background: #101827; color: #e2e8f0; }
+        .holiday-preview[hidden], .holiday-notice[hidden] { display: none !important; }
+        .holiday-heading { display: flex; align-items: center; gap: 12px; }
+        .holiday-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 9px; background: #203958; color: #78afff; font-size: 19px; }
+        .holiday-label { display: block; color: #94a3b8; font-size: 12px; margin-bottom: 4px; }
+        .holiday-notice { margin-top: 14px; padding: 14px; border: 1px solid #594522; border-radius: 8px; background: #302719; overflow-wrap: anywhere; }
+        .holiday-notice strong { color: #fbbf24; }
+        .holiday-notice p { margin: 8px 0; line-height: 1.5; font-size: 13px; color: #cbd5e1; }
+        .holiday-alternative { border-top: 1px solid #594522; padding-top: 10px; margin-top: 12px; }
+        .holiday-alternative b { color: #4ade80; }
+        .holiday-foot { margin-top: 12px; color: #94a3b8; font-size: 12px; line-height: 1.5; }
+        .holiday-preview[data-state="clear"] .holiday-notice { background: #12332c; border-color: #245344; }
+        .holiday-preview[data-state="clear"] .holiday-notice strong { color: #4ade80; }
+        </style>
+        <section id="holiday-warning" class="holiday-preview" role="status" aria-live="polite" aria-atomic="true" hidden>
+            <div class="holiday-heading">
+                <span class="holiday-icon"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                <div><span class="holiday-label">Calculated next due date</span><b id="holiday-due"></b></div>
+            </div>
+            <div class="holiday-notice" id="holiday-notice">
+                <strong id="holiday-title"></strong>
+                <p id="holiday-message"></p>
+                <div class="holiday-alternative" id="holiday-alternative" hidden>
+                    <span class="holiday-label">Suggested service date</span><b id="holiday-suggestion"></b>
+                </div>
+            </div>
+            <div class="holiday-foot"><i class="bi bi-info-circle" aria-hidden="true"></i> Holiday information provided by Nager.Date. Suggestions do not change the saved due date.</div>
+        </section>
+        <div class="form-group">
+            <label>Notes</label>
+            <textarea name="notes"
+                      class="dark-input"
+                      rows="3"
+                      placeholder="Additional maintenance details..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('maintenance.maintenance_list') }}" class="secondary-button">
+                Cancel
+            </a>
+
+            <button type="submit" class="primary-button">
+                <i class="bi bi-save"></i>
+                Save Schedule
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+const scheduleType = document.getElementById("schedule_type");
+const mileageFields = document.getElementById("mileage_fields");
+const dateFields = document.getElementById("date_fields");
+
+const mileageInputs = mileageFields.querySelectorAll("input");
+const dateInputs = dateFields.querySelectorAll("input");
+
+function toggleScheduleFields() {
+    const isMileage = scheduleType.value === "mileage";
+
+    mileageFields.style.display = isMileage ? "block" : "none";
+    dateFields.style.display = isMileage ? "none" : "block";
+
+    mileageInputs.forEach(input => {
+        input.required = isMileage;
+    });
+
+    dateInputs.forEach(input => {
+        input.required = !isMileage;
+    });
+}
+
+scheduleType.addEventListener("change", toggleScheduleFields);
+toggleScheduleFields();
+const warning = document.getElementById('holiday-warning');
+let holidayTimer, holidayVersion = 0;
+function previewHoliday() {
+    clearTimeout(holidayTimer);
+    const version = ++holidayVersion;
+    warning.hidden = true;
+    const start = dateFields.querySelector('[name="last_service_date"]').value;
+    const days = Number(dateFields.querySelector('[name="interval_days"]').value);
+    if (scheduleType.value === 'mileage' || !start || !Number.isInteger(days) || days < 1) return;
+    const due = new Date(start + 'T00:00:00Z');
+    due.setUTCDate(due.getUTCDate() + days);
+    if (!Number.isFinite(due.getTime())) return;
+    const iso = due.toISOString().slice(0,10);
+    const formatDate = value => new Date(value + 'T00:00:00Z').toLocaleDateString('en-PH', {year:'numeric', month:'long', day:'numeric', weekday:'long', timeZone:'UTC'});
+    const showNotice = (state, title, message, suggestion) => {
+        warning.dataset.state = state;
+        document.getElementById('holiday-due').textContent = formatDate(iso);
+        document.getElementById('holiday-title').textContent = title;
+        document.getElementById('holiday-message').textContent = message;
+        document.getElementById('holiday-alternative').hidden = !suggestion;
+        document.getElementById('holiday-suggestion').textContent = suggestion ? formatDate(suggestion) : '';
+        warning.hidden = false;
+    };
+    showNotice('loading', 'Checking public holidays', 'Retrieving holiday information…');
+    holidayTimer = setTimeout(async () => {
+        try {
+            const response = await fetch({{ url_for('api.holiday_check')|tojson }} + '?date=' + encodeURIComponent(iso));
+            if (!response.ok) throw Error();
+            const data = await response.json();
+            if (version !== holidayVersion) return;
+            if (data.holiday) showNotice('holiday', 'Public Holiday Detected — ' + data.holiday, 'Service centers may be closed or have limited availability.', data.suggested_date);
+            else showNotice('clear', 'No public holiday detected', 'No national public holiday was found for this date.');
+        } catch (_) { if (version === holidayVersion) showNotice('unavailable', 'Holiday check unavailable', 'You can still save the schedule. Confirm workshop availability separately.'); }
+    }, 350);
+}
+dateFields.addEventListener('input', previewHoliday);
+scheduleType.addEventListener('change', previewHoliday);
+previewHoliday();
+</script>
+
+{% endblock %}

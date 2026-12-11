@@ -1,0 +1,317 @@
+
+{% extends "base.html" %}
+
+{% block title %}Maintenance History | FleetTrack{% endblock %}
+{% block page_name %}Maintenance History{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+<div class="page-heading">
+
+    <div>
+        <h1>Maintenance History</h1>
+        <p>Monitor completed vehicle services and actual maintenance expenses.</p>
+    </div>
+
+    <a href="{{ url_for('maintenance.maintenance_list') }}"
+       class="secondary-button">
+
+        <i class="bi bi-arrow-left"></i>
+        Back to Maintenance
+
+    </a>
+
+</div>
+
+
+<!-- SUMMARY CARDS -->
+<div class="history-stats-grid">
+
+    <div class="panel history-stat-card">
+
+        <div class="history-stat-icon blue">
+            <i class="bi bi-clipboard-check"></i>
+        </div>
+
+        <span>Total Completed Services</span>
+
+        <h2>{{ total_records }}</h2>
+
+        <small>Recorded maintenance services</small>
+
+    </div>
+
+
+    <div class="panel history-stat-card">
+
+        <div class="history-stat-icon green">
+            <i class="bi bi-wallet2"></i>
+        </div>
+
+        <span>Total Maintenance Expenses</span>
+
+        <h2>
+            ₱{{ "{:,.2f}".format(total_expense) }}
+        </h2>
+
+        <small>All recorded service expenses</small>
+
+    </div>
+
+
+    <div class="panel history-stat-card">
+
+        <div class="history-stat-icon orange">
+            <i class="bi bi-calendar3"></i>
+        </div>
+
+        <span>This Month's Expenses</span>
+
+        <h2>
+            ₱{{ "{:,.2f}".format(monthly_expense) }}
+        </h2>
+
+        <small>Current month maintenance costs</small>
+
+    </div>
+
+</div>
+
+
+<!-- MAINTENANCE HISTORY TABLE -->
+<div class="panel">
+
+    <div class="history-table-header">
+
+        <div>
+
+            <h3>Completed Maintenance Records</h3>
+
+            <p>View previous maintenance services and expenses.</p>
+
+        </div>
+
+        <div class="history-search">
+
+            <i class="bi bi-search"></i>
+
+            <input
+                type="text"
+                id="historySearch"
+                class="dark-input"
+                placeholder="Search maintenance records..."
+            >
+
+        </div>
+
+    </div>
+
+
+    <div class="history-table-wrapper">
+
+        <table class="history-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Service Date</th>
+                    <th>Vehicle</th>
+                    <th>Maintenance</th>
+                    <th>Odometer</th>
+                    <th>Actual Cost</th>
+                    <th>Service Provider</th>
+                    <th>Remarks</th>
+                    <th>Status</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody id="historyTableBody">
+
+                {% for record in records %}
+
+                <tr class="history-record">
+
+                    <td>
+                        {{ record.service_date }}
+                    </td>
+
+                    <td>
+
+                        <strong>
+                            {{ record.vehicle_name }}
+                        </strong>
+
+                        <small class="history-plate">
+                            {{ record.plate_number }}
+                        </small>
+
+                    </td>
+
+                    <td>
+                        {{ record.maintenance_name }}
+                    </td>
+
+                    <td>
+
+                        {{ "{:,.1f}".format(
+                            record.odometer_reading
+                        ) }} km
+
+                    </td>
+
+                    <td class="history-cost">
+
+                        ₱{{ "{:,.2f}".format(
+                            record.actual_cost
+                        ) }}
+
+                    </td>
+
+                    <td>
+                        {{ record.service_provider or '—' }}
+                    </td>
+
+                    <td class="history-remarks">
+                        {{ record.remarks or '—' }}
+                    </td>
+
+                    <td>
+
+                        <span class="history-status">
+
+                            <i class="bi bi-check-circle"></i>
+                            Completed
+
+                        </span>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="8">
+
+                        <div class="history-empty">
+
+                            <i class="bi bi-clipboard-x"></i>
+
+                            <h3>No Maintenance Records</h3>
+
+                            <p>
+                                Completed maintenance services
+                                will appear here.
+                            </p>
+
+                            <a href="{{ url_for(
+                                'maintenance.maintenance_list'
+                            ) }}"
+                               class="primary-button">
+
+                                View Maintenance Schedules
+
+                            </a>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+
+                <tr id="noSearchResults" hidden>
+
+                    <td colspan="8">
+
+                        <div class="history-empty">
+
+                            <i class="bi bi-search"></i>
+
+                            <h3>No Matching Records</h3>
+
+                            <p>Try another search keyword.</p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="history-table-footer">
+
+        <span id="historyRecordCount">
+
+            Showing {{ records|length }}
+            of {{ records|length }} records
+
+        </span>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const historySearch =
+        document.getElementById("historySearch");
+
+    const historyRows =
+        document.querySelectorAll(".history-record");
+
+    const noSearchResults =
+        document.getElementById("noSearchResults");
+
+    const historyRecordCount =
+        document.getElementById("historyRecordCount");
+
+
+    historySearch.addEventListener("input", function () {
+
+        const keyword =
+            this.value.toLowerCase().trim();
+
+        let visibleCount = 0;
+
+        historyRows.forEach(function (row) {
+
+            const matches =
+                row.textContent.toLowerCase().includes(keyword);
+
+            row.hidden = !matches;
+
+            if (matches) {
+
+                visibleCount++;
+
+            }
+
+        });
+
+        noSearchResults.hidden = !(
+            visibleCount === 0 &&
+            historyRows.length > 0
+        );
+
+        historyRecordCount.textContent =
+            `Showing ${visibleCount} of ${historyRows.length} records`;
+
+    });
+
+</script>
+
+{% endblock %}

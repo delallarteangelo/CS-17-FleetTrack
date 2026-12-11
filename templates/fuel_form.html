@@ -1,0 +1,668 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} | FleetTrack{% endblock %}
+{% block page_name %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+    /* FUEL FORM LAYOUT */
+
+    .fuel-form-container {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+    }
+
+    .fuel-form-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .fuel-form-panel {
+        width: 100%;
+        max-width: 100%;
+        padding: 28px;
+    }
+
+
+    /* FORM SECTION HEADER */
+
+    .fuel-section-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 22px;
+        margin-bottom: 26px;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .fuel-section-icon {
+        width: 46px;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #1e3a65;
+        color: #60a5fa;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .fuel-section-header h2 {
+        font-size: 17px;
+        margin-bottom: 6px;
+    }
+
+    .fuel-section-header p {
+        color: var(--text-muted);
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+
+    /* FORM FIELDS */
+
+    .fuel-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    .fuel-form-grid .form-group {
+        margin: 0;
+        min-width: 0;
+    }
+
+    .fuel-form-grid label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .fuel-form-grid .dark-input {
+        width: 100%;
+        height: 48px;
+        font-size: 13px;
+        border-radius: 8px;
+        color-scheme: dark;
+    }
+
+    .required-mark {
+        color: #f87171;
+    }
+
+    .fuel-field-help {
+        display: block;
+        color: var(--text-muted);
+        font-size: 11px;
+        line-height: 1.5;
+        margin-top: 8px;
+    }
+
+
+    /* ESTIMATED TOTAL COST */
+
+    .fuel-total-input {
+        background: rgba(34, 197, 94, 0.06);
+        border-color: rgba(34, 197, 94, 0.25);
+    }
+
+    #fuelTotal {
+        color: #4ade80;
+        font-size: 19px;
+        font-weight: 700;
+        cursor: default;
+    }
+
+
+    /* INFORMATION NOTICE */
+
+    .fuel-form-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+        margin-top: 26px;
+        border-radius: 8px;
+        background: rgba(59, 130, 246, 0.07);
+        border: 1px solid rgba(59, 130, 246, 0.20);
+    }
+
+    .fuel-form-notice > i {
+        color: #60a5fa;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+
+    .fuel-form-notice strong {
+        display: block;
+        color: #93c5fd;
+        font-size: 12px;
+        margin-bottom: 6px;
+    }
+
+    .fuel-form-notice p {
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+
+    /* FORM BUTTONS */
+
+    .fuel-form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .fuel-form-actions .primary-button,
+    .fuel-form-actions .secondary-button {
+        min-height: 44px;
+        padding: 12px 20px;
+        font-size: 13px;
+    }
+
+
+    /* RESPONSIVE LAYOUT */
+
+    @media (max-width: 768px) {
+
+        .fuel-form-panel {
+            padding: 20px;
+        }
+
+        .fuel-form-grid {
+            grid-template-columns: 1fr;
+            gap: 22px;
+        }
+
+        .fuel-form-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+    }
+
+    @media (max-width: 480px) {
+
+        .fuel-form-panel {
+            padding: 16px;
+        }
+
+        .fuel-form-heading > a {
+            width: 100%;
+        }
+
+        .fuel-form-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .fuel-form-actions > a,
+        .fuel-form-actions > button {
+            width: 100%;
+        }
+
+    }
+
+</style>
+
+
+<div class="fuel-form-container">
+
+
+    <!-- PAGE HEADER -->
+
+    <div class="page-heading fuel-form-heading">
+
+        <div>
+
+            <h1>{{ page_title }}</h1>
+
+            <p>
+                {% if log %}
+                    Update fuel purchase details and odometer readings.
+                {% else %}
+                    Record fuel purchases and odometer readings.
+                {% endif %}
+            </p>
+
+        </div>
+
+        <a href="{{ url_for('fuel.fuel_list') }}"
+           class="secondary-button">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Fuel Logs
+
+        </a>
+
+    </div>
+
+
+    <!-- FORM PANEL -->
+
+    <div class="panel fuel-form-panel">
+
+
+        <!-- SECTION HEADER -->
+
+        <div class="fuel-section-header">
+
+            <div class="fuel-section-icon">
+
+                <i class="bi bi-fuel-pump"></i>
+
+            </div>
+
+            <div>
+
+                <h2>Fuel Transaction Details</h2>
+
+                <p>
+                    Complete the required information below.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash-message {{ category }}">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- FUEL FORM -->
+
+        <form method="POST">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <div class="fuel-form-grid">
+
+
+                <!-- SELECT VEHICLE -->
+
+                <div class="form-group">
+
+                    <label for="vehicleId">
+
+                        Select Vehicle
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <select class="dark-input"
+                            id="vehicleId"
+                            name="vehicle_id"
+                            required>
+
+                        <option value="">Choose vehicle</option>
+
+                        {% for vehicle in vehicles %}
+
+                            <option value="{{ vehicle['id'] }}"
+                                data-odometer="{{ vehicle['current_odometer'] or 0 }}"
+
+                                {% if request.form.get(
+                                    'vehicle_id',
+                                    log['vehicle_id'] if log else ''
+                                ) | string == vehicle['id'] | string %}
+
+                                    selected
+
+                                {% endif %}>
+
+                                {{ vehicle['vehicle_name'] }}
+                                - {{ vehicle['plate_number'] }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <small class="fuel-field-help">
+                        Select the vehicle receiving fuel.
+                    </small>
+
+                </div>
+
+
+                <!-- TRANSACTION DATE -->
+
+                <div class="form-group">
+
+                    <label for="transactionDate">
+
+                        Transaction Date
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <input type="date"
+                           class="dark-input"
+                           id="transactionDate"
+                           name="transaction_date"
+                           value="{{ request.form.get(
+                               'transaction_date',
+                               log['transaction_date'] if log else ''
+                           ) }}"
+                           required>
+
+                    <small class="fuel-field-help">
+                        Date when the fuel was purchased.
+                    </small>
+
+                </div>
+
+
+                <!-- ODOMETER READING -->
+
+                <div class="form-group">
+
+                    <label for="odometerReading">
+
+                        Odometer Reading (km)
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <input type="number"
+                           class="dark-input"
+                           id="odometerReading"
+                           name="odometer_reading"
+                           min="0"
+                           step="0.1"
+                           value="{{ request.form.get(
+                               'odometer_reading',
+                               log['odometer_reading'] if log else ''
+                           ) }}"
+                           placeholder="e.g. 25500"
+                           required>
+
+                    <small class="fuel-field-help">
+                        Vehicle mileage at the time of refueling.
+                    </small>
+                    {% if not log %}
+                    <div id="odometerHelp" aria-live="polite" style="font-size:12px;margin-top:8px;color:#94a3b8;"></div>
+                    {% endif %}
+
+                </div>
+
+
+                <!-- FUEL QUANTITY -->
+
+                <div class="form-group">
+
+                    <label for="fuelLiters">
+
+                        Fuel Quantity (Liters)
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <input type="number"
+                           class="dark-input"
+                           id="fuelLiters"
+                           name="fuel_liters"
+                           min="0.01"
+                           step="0.01"
+                           value="{{ request.form.get(
+                               'fuel_liters',
+                               log['fuel_liters'] if log else ''
+                           ) }}"
+                           placeholder="e.g. 40"
+                           required>
+
+                    <small class="fuel-field-help">
+                        Total liters purchased during refueling.
+                    </small>
+
+                </div>
+
+
+                <!-- PRICE PER LITER -->
+
+                <div class="form-group">
+
+                    <label for="fuelPrice">
+
+                        Price per Liter (₱)
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <input type="number"
+                           class="dark-input"
+                           id="fuelPrice"
+                           name="price_per_liter"
+                           min="0.01"
+                           step="0.01"
+                           value="{{ request.form.get(
+                               'price_per_liter',
+                               log['price_per_liter'] if log else ''
+                           ) }}"
+                           placeholder="e.g. 60"
+                           required>
+
+                    <small class="fuel-field-help">
+                        Fuel price in Philippine pesos per liter.
+                    </small>
+
+                </div>
+
+
+                <!-- ESTIMATED TOTAL COST -->
+
+                <div class="form-group">
+
+                    <label for="fuelTotal">
+
+                        Estimated Total Cost
+
+                    </label>
+
+                    <input type="text"
+                           class="dark-input fuel-total-input"
+                           id="fuelTotal"
+                           value="₱0.00"
+                           readonly>
+
+                    <small class="fuel-field-help">
+                        Automatically calculated from quantity and price.
+                    </small>
+
+                </div>
+
+            </div>
+
+
+            <!-- INFORMATION NOTICE -->
+
+            <div class="fuel-form-notice">
+
+                <i class="bi bi-info-circle"></i>
+
+                <div>
+
+                    <strong>Accurate Fuel Recording</strong>
+
+                    <p>
+                        Ensure that the odometer reading and fuel
+                        purchase details are accurate. These records
+                        are used to calculate vehicle fuel efficiency,
+                        operating expenses, and cost per kilometer.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FORM ACTIONS -->
+
+            <div class="fuel-form-actions">
+
+                <a href="{{ url_for('fuel.fuel_list') }}"
+                   class="secondary-button">
+
+                    <i class="bi bi-x-lg"></i>
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="primary-button">
+
+                    <i class="bi bi-check-lg"></i>
+
+                    {% if log %}
+
+                        Save Changes
+
+                    {% else %}
+
+                        Record Fuel Transaction
+
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- AUTOMATIC FUEL COST CALCULATION -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const litersInput = document.getElementById("fuelLiters");
+
+    const priceInput = document.getElementById("fuelPrice");
+
+    const totalInput = document.getElementById("fuelTotal");
+
+    if (!litersInput || !priceInput || !totalInput) {
+        return;
+    }
+
+    function calculateTotal() {
+
+        const liters = Math.max(
+            0,
+            parseFloat(litersInput.value) || 0
+        );
+
+        const price = Math.max(
+            0,
+            parseFloat(priceInput.value) || 0
+        );
+
+        const total = liters * price;
+
+        totalInput.value = total.toLocaleString(
+            "en-PH",
+            {
+                style: "currency",
+                currency: "PHP",
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }
+        );
+
+    }
+
+    litersInput.addEventListener("input", calculateTotal);
+
+    priceInput.addEventListener("input", calculateTotal);
+
+    calculateTotal();
+
+});
+
+</script>
+
+{% if not log %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const vehicle = document.getElementById("vehicleId");
+    const odo = document.getElementById("odometerReading");
+    const help = document.getElementById("odometerHelp");
+    function validate() {
+        odo.setCustomValidity("");
+        odo.style.borderColor = "";
+        const selected = vehicle.options[vehicle.selectedIndex];
+        if (!selected || !selected.value) {
+            help.textContent = "Select a vehicle to view its current odometer.";
+            help.style.color = "#94a3b8";
+            return;
+        }
+        const current = Number(selected.dataset.odometer);
+        const formatted = current.toLocaleString("en-PH");
+        const prefix = `Current vehicle odometer: ${formatted} km. `;
+        if (odo.value === "") {
+            help.textContent = prefix + "Enter a higher reading.";
+            help.style.color = "#60a5fa";
+        } else if (!Number.isFinite(Number(odo.value)) || Number(odo.value) <= current) {
+            const message = `Odometer must be greater than ${formatted} km.`;
+            odo.setCustomValidity(message);
+            help.textContent = message;
+            help.style.color = odo.style.borderColor = "#ef4444";
+        } else {
+            help.textContent = prefix + "Valid reading.";
+            help.style.color = odo.style.borderColor = "#22c55e";
+        }
+    }
+    vehicle.addEventListener("change", validate);
+    odo.addEventListener("input", validate);
+    validate();
+});
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Holiday Advisories - FleetTrack{% endblock %}
+{% block page_name %}Holiday Advisories{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/holiday-advisory.css') }}">
+<p style="margin-bottom:16px"><a href="{{ url_for('maintenance.maintenance_list') }}" class="secondary-button"><i class="bi bi-arrow-left"></i> Back to Maintenance Schedules</a></p>
+{% include "maintenance_holiday_advisory.html" %}
+{% endblock %}

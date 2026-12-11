@@ -1,0 +1,1205 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | FleetTrack{% endblock %}
+
+{% block page_name %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .employee-dashboard {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .employee-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .employee-heading h1 {
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 8px;
+    }
+
+    .employee-heading p {
+        color: #8b9bb0;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .employee-role {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 15px;
+        background: #17243a;
+        border: 1px solid #2b405d;
+        color: #93c5fd;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* STATISTICS */
+
+    .employee-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .employee-stat {
+        background: #151f30;
+        border: 1px solid #263449;
+        border-radius: 12px;
+        padding: 22px;
+        min-width: 0;
+    }
+
+    .employee-stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .employee-stat-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: #94a3b8;
+    }
+
+    .employee-stat-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: 10px;
+        font-size: 19px;
+    }
+
+    .employee-icon-blue {
+        color: #60a5fa;
+        background: rgba(59, 130, 246, 0.12);
+    }
+
+    .employee-icon-green {
+        color: #4ade80;
+        background: rgba(34, 197, 94, 0.12);
+    }
+
+    .employee-icon-orange {
+        color: #fbbf24;
+        background: rgba(245, 158, 11, 0.12);
+    }
+
+    .employee-icon-red {
+        color: #f87171;
+        background: rgba(239, 68, 68, 0.12);
+    }
+
+    .employee-stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 8px;
+    }
+
+    .employee-stat-description {
+        color: #8b9bb0;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    /* DASHBOARD LAYOUT */
+
+    .employee-content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+        align-items: start;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+
+    .employee-panel {
+        background: #151f30;
+        border: 1px solid #263449;
+        border-radius: 12px;
+        padding: 22px;
+        min-width: 0;
+    }
+
+    .employee-panel-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .employee-panel-heading h2 {
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 0 6px;
+    }
+
+    .employee-panel-heading p {
+        font-size: 12px;
+        color: #8b9bb0;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* VEHICLE TABLE */
+
+    .employee-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .employee-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .employee-table th {
+        padding: 14px 12px;
+        background: #111a29;
+        border-bottom: 1px solid #263449;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #94a3b8;
+    }
+
+    .employee-table td {
+        padding: 17px 12px;
+        border-bottom: 1px solid #263449;
+        font-size: 13px;
+        color: #e2e8f0;
+    }
+
+    .employee-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .employee-table tbody tr:hover {
+        background: rgba(255, 255, 255, 0.025);
+    }
+
+    .employee-vehicle {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .employee-vehicle-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        background: rgba(59, 130, 246, 0.10);
+        color: #60a5fa;
+        font-size: 18px;
+    }
+
+    .employee-vehicle-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #f1f5f9;
+        margin-bottom: 5px;
+    }
+
+    .employee-vehicle-type {
+        font-size: 11px;
+        color: #8b9bb0;
+    }
+
+    /* STATUS BADGES */
+
+    .employee-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .employee-status-dot {
+        width: 6px;
+        height: 6px;
+        background: currentColor;
+        border-radius: 50%;
+    }
+
+    .employee-status-active {
+        background: rgba(34, 197, 94, 0.12);
+        color: #4ade80;
+    }
+
+    .employee-status-maintenance {
+        background: rgba(245, 158, 11, 0.12);
+        color: #fbbf24;
+    }
+
+    .employee-status-inactive {
+        background: rgba(239, 68, 68, 0.12);
+        color: #f87171;
+    }
+
+    /* QUICK ACCESS */
+
+    .employee-quick-links {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .employee-quick-link {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border: 1px solid #263449;
+        background: #111a29;
+        border-radius: 9px;
+        text-decoration: none;
+        color: #f1f5f9;
+        transition: background 0.2s, border-color 0.2s;
+    }
+
+    .employee-quick-link:hover {
+        background: #1c2b40;
+        border-color: #3b82f6;
+    }
+
+    .employee-quick-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        border-radius: 9px;
+        font-size: 18px;
+    }
+
+    .employee-quick-text {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .employee-quick-text strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .employee-quick-text span {
+        display: block;
+        font-size: 11px;
+        color: #8b9bb0;
+        line-height: 1.5;
+    }
+
+    .employee-quick-arrow {
+        color: #64748b;
+        font-size: 14px;
+    }
+
+    /* FLEET AVAILABILITY */
+
+    .employee-availability {
+        margin-top: 24px;
+        padding-top: 22px;
+        border-top: 1px solid #263449;
+    }
+
+    .employee-availability h3 {
+        font-size: 14px;
+        margin: 0 0 16px;
+        font-weight: 600;
+    }
+
+    .employee-progress {
+        display: flex;
+        height: 10px;
+        overflow: hidden;
+        background: #263449;
+        border-radius: 20px;
+        margin-bottom: 20px;
+    }
+
+    .employee-progress-active {
+        background: #22c55e;
+    }
+
+    .employee-progress-maintenance {
+        background: #f59e0b;
+    }
+
+    .employee-progress-inactive {
+        background: #ef4444;
+    }
+
+    .employee-legend-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 14px;
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    .employee-legend-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .employee-legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .employee-legend-row strong {
+        color: #f1f5f9;
+    }
+
+    /* INFORMATION PANEL */
+
+    .employee-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 20px;
+        background: rgba(59, 130, 246, 0.06);
+        border: 1px solid rgba(59, 130, 246, 0.20);
+        border-radius: 10px;
+    }
+
+    .employee-notice > i {
+        color: #60a5fa;
+        font-size: 20px;
+        margin-top: 2px;
+    }
+
+    .employee-notice h3 {
+        font-size: 13px;
+        color: #93c5fd;
+        margin: 0 0 6px;
+    }
+
+    .employee-notice p {
+        font-size: 12px;
+        color: #94a3b8;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    /* EMPTY STATE */
+
+    .employee-empty {
+        padding: 48px 20px;
+        text-align: center;
+    }
+
+    .employee-empty i {
+        display: block;
+        font-size: 36px;
+        color: #475569;
+        margin-bottom: 16px;
+    }
+
+    .employee-empty h3 {
+        font-size: 15px;
+        margin: 0 0 8px;
+    }
+
+    .employee-empty p {
+        color: #8b9bb0;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1350px) {
+
+        .employee-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 1150px) {
+
+        .employee-content-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .employee-stats {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 14px;
+        }
+
+        .employee-panel,
+        .employee-stat {
+            padding: 17px;
+        }
+
+        .employee-heading h1 {
+            font-size: 22px;
+        }
+
+        .employee-heading {
+            align-items: flex-start;
+        }
+
+        .employee-panel-heading {
+            align-items: flex-start;
+        }
+
+    }
+
+</style>
+
+
+<!-- ====================================== -->
+<!-- DASHBOARD VARIABLES -->
+<!-- ====================================== -->
+
+{% set is_mechanic = session.get('role') == 'mechanic' %}
+
+{% set total_vehicles = vehicles | length %}
+
+{% set active_vehicles = vehicles
+    | selectattr('status', 'equalto', 'Active')
+    | list | length %}
+
+{% set maintenance_vehicles = vehicles
+    | selectattr('status', 'equalto', 'Under Maintenance')
+    | list | length %}
+
+{% set inactive_vehicles = vehicles
+    | selectattr('status', 'equalto', 'Inactive')
+    | list | length %}
+
+{% set active_percentage =
+    (active_vehicles / total_vehicles * 100)
+    if total_vehicles else 0 %}
+
+{% set maintenance_percentage =
+    (maintenance_vehicles / total_vehicles * 100)
+    if total_vehicles else 0 %}
+
+{% set inactive_percentage =
+    (inactive_vehicles / total_vehicles * 100)
+    if total_vehicles else 0 %}
+
+
+<div class="employee-dashboard">
+
+    <!-- ====================================== -->
+    <!-- PAGE HEADING -->
+    <!-- ====================================== -->
+
+    <div class="employee-heading">
+
+        <div>
+
+            <h1>
+                Welcome, {{ session.get('full_name', 'User') }}
+            </h1>
+
+            <p>
+                {% if is_mechanic %}
+
+                    Monitor fleet conditions, manage maintenance
+                    schedules, and keep vehicles operational.
+
+                {% else %}
+
+                    Monitor your assigned vehicles and record
+                    your daily fuel transactions.
+
+                {% endif %}
+            </p>
+
+        </div>
+
+        <div class="employee-role">
+
+            <i class="bi {{ 'bi-tools' if is_mechanic else 'bi-person-badge' }}"></i>
+
+            {{ "Mechanic Workspace" if is_mechanic
+                else "Driver Workspace" }}
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- STATISTICS CARDS -->
+    <!-- ====================================== -->
+
+    <div class="employee-stats">
+
+        <!-- TOTAL VEHICLES -->
+
+        <div class="employee-stat">
+
+            <div class="employee-stat-header">
+
+                <span class="employee-stat-label">
+
+                    {{ "Total Fleet Vehicles" if is_mechanic
+                        else "Assigned Vehicles" }}
+
+                </span>
+
+                <div class="employee-stat-icon employee-icon-blue">
+                    <i class="bi bi-truck-front"></i>
+                </div>
+
+            </div>
+
+            <div class="employee-stat-value">
+                {{ total_vehicles }}
+            </div>
+
+            <div class="employee-stat-description">
+                {{ "Registered fleet vehicles" if is_mechanic
+                    else "Vehicles assigned to you" }}
+            </div>
+
+        </div>
+
+
+        <!-- ACTIVE VEHICLES -->
+
+        <div class="employee-stat">
+
+            <div class="employee-stat-header">
+
+                <span class="employee-stat-label">
+                    Active Vehicles
+                </span>
+
+                <div class="employee-stat-icon employee-icon-green">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="employee-stat-value">
+                {{ active_vehicles }}
+            </div>
+
+            <div class="employee-stat-description">
+                Available for daily operations
+            </div>
+
+        </div>
+
+
+        <!-- UNDER MAINTENANCE -->
+
+        <div class="employee-stat">
+
+            <div class="employee-stat-header">
+
+                <span class="employee-stat-label">
+                    Under Maintenance
+                </span>
+
+                <div class="employee-stat-icon employee-icon-orange">
+                    <i class="bi bi-wrench-adjustable"></i>
+                </div>
+
+            </div>
+
+            <div class="employee-stat-value">
+                {{ maintenance_vehicles }}
+            </div>
+
+            <div class="employee-stat-description">
+                Vehicles currently being serviced
+            </div>
+
+        </div>
+
+
+        <!-- INACTIVE VEHICLES -->
+
+        <div class="employee-stat">
+
+            <div class="employee-stat-header">
+
+                <span class="employee-stat-label">
+                    Inactive Vehicles
+                </span>
+
+                <div class="employee-stat-icon employee-icon-red">
+                    <i class="bi bi-slash-circle"></i>
+                </div>
+
+            </div>
+
+            <div class="employee-stat-value">
+                {{ inactive_vehicles }}
+            </div>
+
+            <div class="employee-stat-description">
+                Currently unavailable for operation
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- MAIN DASHBOARD CONTENT -->
+    <!-- ====================================== -->
+
+    <div class="employee-content-grid">
+
+
+        <!-- VEHICLE OVERVIEW -->
+
+        <div class="employee-panel">
+
+            <div class="employee-panel-heading">
+
+                <div>
+
+                    <h2>
+                        {{ "Fleet Vehicle Overview" if is_mechanic
+                            else "My Assigned Vehicles" }}
+                    </h2>
+
+                    <p>
+                        Monitor vehicle information and
+                        current operational status.
+                    </p>
+
+                </div>
+
+                <a href="{{ url_for('vehicles.vehicle_list') }}"
+                   class="secondary-button">
+
+                    View All
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+            {% if vehicles %}
+
+            <div class="employee-table-wrapper">
+
+                <table class="employee-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Vehicle</th>
+                            <th>Plate Number</th>
+                            <th>Odometer</th>
+                            <th>Status</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for vehicle in vehicles %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="employee-vehicle">
+
+                                    <div class="employee-vehicle-icon">
+                                        <i class="bi bi-truck-front"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <div class="employee-vehicle-name">
+                                            {{ vehicle.vehicle_name }}
+                                        </div>
+
+                                        <div class="employee-vehicle-type">
+                                            {{ vehicle.vehicle_type }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+                                {{ vehicle.plate_number }}
+                            </td>
+
+                            <td>
+                                {{ "{:,.0f}".format(vehicle.current_odometer or 0) }}
+                                km
+                            </td>
+
+                            <td>
+
+                                {% if vehicle.status == "Active" %}
+
+                                    <span class="employee-status employee-status-active">
+
+                                        <span class="employee-status-dot"></span>
+
+                                        Active
+
+                                    </span>
+
+                                {% elif vehicle.status == "Under Maintenance" %}
+
+                                    <span class="employee-status employee-status-maintenance">
+
+                                        <span class="employee-status-dot"></span>
+
+                                        Under Maintenance
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="employee-status employee-status-inactive">
+
+                                        <span class="employee-status-dot"></span>
+
+                                        Inactive
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <div class="employee-empty">
+
+                    <i class="bi bi-truck"></i>
+
+                    <h3>No Vehicles Available</h3>
+
+                    <p>
+
+                        {% if is_mechanic %}
+
+                            No vehicles have been registered
+                            in the fleet yet.
+
+                        {% else %}
+
+                            Contact your Fleet Owner to
+                            assign a vehicle to your account.
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- QUICK ACCESS PANEL -->
+
+        <div class="employee-panel">
+
+            <div class="employee-panel-heading">
+
+                <div>
+
+                    <h2>Quick Access</h2>
+
+                    <p>Frequently used operations</p>
+
+                </div>
+
+            </div>
+
+            <div class="employee-quick-links">
+
+
+                <!-- VEHICLES -->
+                {% if not is_mechanic %}
+
+                <a href="{{ url_for('vehicles.vehicle_list') }}"
+                   class="employee-quick-link">
+
+                    <div class="employee-quick-icon employee-icon-blue">
+
+                        <i class="bi bi-truck-front"></i>
+
+                    </div>
+
+                    <div class="employee-quick-text">
+
+                        <strong>
+                            {{ "Manage Vehicle Status" if is_mechanic
+                                else "My Vehicles" }}
+                        </strong>
+
+                        <span>
+                            {{ "Monitor and update vehicle conditions"
+                                if is_mechanic else
+                                "View assigned vehicle information" }}
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right employee-quick-arrow"></i>
+
+                </a>
+
+
+                {% endif %}
+                {% if is_mechanic %}
+
+
+                <!-- MAINTENANCE SCHEDULES -->
+
+                <a href="{{ url_for('maintenance.maintenance_list') }}"
+                   class="employee-quick-link">
+
+                    <div class="employee-quick-icon employee-icon-orange">
+
+                        <i class="bi bi-calendar-check"></i>
+
+                    </div>
+
+                    <div class="employee-quick-text">
+
+                        <strong>Maintenance Management</strong>
+
+                        <span>
+                            Manage vehicle status and record services
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right employee-quick-arrow"></i>
+
+                </a>
+
+
+                <!-- ADD MAINTENANCE -->
+
+                {% if can('maintenance.create') %}
+
+                <a href="{{ url_for('maintenance.add_maintenance') }}"
+                   class="employee-quick-link">
+
+                    <div class="employee-quick-icon employee-icon-green">
+
+                        <i class="bi bi-plus-circle"></i>
+
+                    </div>
+
+                    <div class="employee-quick-text">
+
+                        <strong>Schedule Maintenance</strong>
+
+                        <span>
+                            Create a new maintenance schedule
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right employee-quick-arrow"></i>
+
+                </a>
+
+                {% endif %}
+
+
+                <!-- MAINTENANCE HISTORY -->
+
+                <a href="{{ url_for('maintenance.maintenance_history') }}"
+                   class="employee-quick-link">
+
+                    <div class="employee-quick-icon employee-icon-blue">
+
+                        <i class="bi bi-clock-history"></i>
+
+                    </div>
+
+                    <div class="employee-quick-text">
+
+                        <strong>Maintenance History</strong>
+
+                        <span>
+                            Review completed vehicle services
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right employee-quick-arrow"></i>
+
+                </a>
+
+
+                {% else %}
+
+
+                <!-- DRIVER FUEL LOGS -->
+
+                {% if can('fuel.create') %}
+
+                <a href="{{ url_for('fuel.fuel_list') }}"
+                   class="employee-quick-link">
+
+                    <div class="employee-quick-icon employee-icon-green">
+
+                        <i class="bi bi-fuel-pump"></i>
+
+                    </div>
+
+                    <div class="employee-quick-text">
+
+                        <strong>Fuel Management</strong>
+
+                        <span>
+                            Record and review fuel transactions
+                        </span>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right employee-quick-arrow"></i>
+
+                </a>
+
+                {% endif %}
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- VEHICLE AVAILABILITY -->
+
+            <div class="employee-availability">
+
+                <h3>Vehicle Availability</h3>
+
+                <div class="employee-progress"
+                     id="employeeAvailability"
+                     data-active="{{ active_percentage }}"
+                     data-maintenance="{{ maintenance_percentage }}"
+                     data-inactive="{{ inactive_percentage }}">
+
+                    <div class="employee-progress-active"></div>
+
+                    <div class="employee-progress-maintenance"></div>
+
+                    <div class="employee-progress-inactive"></div>
+
+                </div>
+
+
+                <div class="employee-legend-row">
+
+                    <div class="employee-legend-label">
+
+                        <span class="employee-legend-dot"
+                              style="background: #22c55e;"></span>
+
+                        Active
+
+                    </div>
+
+                    <strong>{{ active_vehicles }}</strong>
+
+                </div>
+
+
+                <div class="employee-legend-row">
+
+                    <div class="employee-legend-label">
+
+                        <span class="employee-legend-dot"
+                              style="background: #f59e0b;"></span>
+
+                        Under Maintenance
+
+                    </div>
+
+                    <strong>{{ maintenance_vehicles }}</strong>
+
+                </div>
+
+
+                <div class="employee-legend-row">
+
+                    <div class="employee-legend-label">
+
+                        <span class="employee-legend-dot"
+                              style="background: #ef4444;"></span>
+
+                        Inactive
+
+                    </div>
+
+                    <strong>{{ inactive_vehicles }}</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ====================================== -->
+    <!-- WORKSPACE INFORMATION -->
+    <!-- ====================================== -->
+
+    <div class="employee-notice">
+
+        <i class="bi bi-shield-check"></i>
+
+        <div>
+
+            <h3>
+
+                {{ "Mechanic Access Permissions" if is_mechanic
+                    else "Driver Access Permissions" }}
+
+            </h3>
+
+            <p>
+
+                {% if is_mechanic %}
+
+                    You can monitor all fleet vehicles, update
+                    operational statuses, manage maintenance
+                    schedules, and record completed services.
+                    Vehicle registration, deletion, financial
+                    reports, and user administration are
+                    restricted to the Fleet Owner.
+
+                {% else %}
+
+                    You can view your assigned vehicles and
+                    manage your own fuel transactions.
+                    Maintenance operations, financial reports,
+                    and user administration are restricted.
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const progress = document.getElementById(
+            "employeeAvailability"
+        );
+
+        if (!progress) {
+            return;
+        }
+
+        function setWidth(selector, value) {
+
+            const element = progress.querySelector(selector);
+
+            const percentage = Math.max(
+                0,
+                Math.min(100, Number(value) || 0)
+            );
+
+            if (element) {
+                element.style.width = percentage + "%";
+            }
+
+        }
+
+        setWidth(
+            ".employee-progress-active",
+            progress.dataset.active
+        );
+
+        setWidth(
+            ".employee-progress-maintenance",
+            progress.dataset.maintenance
+        );
+
+        setWidth(
+            ".employee-progress-inactive",
+            progress.dataset.inactive
+        );
+
+    });
+
+</script>
+
+{% endblock %}

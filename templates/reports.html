@@ -1,0 +1,1584 @@
+
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics | FleetTrack{% endblock %}
+{% block page_name %}Reports & Analytics{% endblock %}
+
+{% block content %}
+
+<style>
+
+    .report-card {
+        background: #111827;
+        border: 1px solid #253247;
+        border-radius: 12px;
+        padding: 22px;
+        height: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        color: #f1f5f9;
+    }
+
+    .report-label {
+        color: #94a3b8;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .report-value {
+        font-size: 27px;
+        font-weight: 700;
+        color: #f1f5f9;
+        margin-bottom: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-description {
+        color: #94a3b8;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .report-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .report-blue {
+        background: rgba(59, 130, 246, .12);
+        color: #60a5fa;
+    }
+
+    .report-green {
+        background: rgba(16, 185, 129, .12);
+        color: #34d399;
+    }
+
+    .report-purple {
+        background: rgba(139, 92, 246, .12);
+        color: #a78bfa;
+    }
+
+    .report-orange {
+        background: rgba(245, 158, 11, .12);
+        color: #fbbf24;
+    }
+
+    .report-heading {
+        color: #f1f5f9;
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .report-subheading {
+        color: #94a3b8;
+        font-size: 13px;
+        margin-bottom: 18px;
+        line-height: 1.5;
+    }
+
+    .report-chart {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .report-filter {
+        background: #0f172a;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        min-height: 42px;
+        width: 100%;
+        padding: 10px 12px;
+        color-scheme: dark;
+    }
+
+    .report-filter:focus {
+        background: #0f172a;
+        color: #e2e8f0;
+        border-color: #3b82f6;
+        outline: none;
+    }
+
+    .report-filter option {
+        background: #111827;
+        color: #e2e8f0;
+    }
+
+    .report-filter-grid {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr 2fr auto;
+        gap: 16px;
+        align-items: end;
+    }
+
+    .report-filter-grid label {
+        display: block;
+    }
+
+    .report-summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .report-statistics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .report-chart-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .report-table-container {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .report-table {
+        width: 100%;
+        border-collapse: collapse;
+        white-space: nowrap;
+        color: #e2e8f0;
+    }
+
+    .report-table th {
+        color: #94a3b8;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 15px 12px;
+        text-align: left;
+        border-bottom: 1px solid #253247;
+    }
+
+    .report-table td {
+        font-size: 13px;
+        padding: 16px 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #253247;
+    }
+
+    .report-table tbody tr:hover {
+        background: #1e293b;
+    }
+
+    .report-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .report-empty {
+        padding: 40px 15px;
+        text-align: center;
+        color: #94a3b8;
+    }
+
+    .report-empty i {
+        font-size: 36px;
+        display: block;
+        margin-bottom: 12px;
+    }
+
+
+    /* EXPENSE DISTRIBUTION */
+
+    .expense-distribution {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        padding: 20px 10px;
+    }
+
+    .expense-donut {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .expense-donut-center {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background: #111827;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 10px;
+        box-sizing: border-box;
+    }
+
+    .expense-donut-center span {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-bottom: 5px;
+    }
+
+    .expense-donut-center strong {
+        font-size: 17px;
+        color: #f1f5f9;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+    }
+
+    .expense-legend {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .expense-legend-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #253247;
+    }
+
+    .expense-legend-item:last-child {
+        border-bottom: none;
+    }
+
+    .expense-legend-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: #cbd5e1;
+        margin-bottom: 8px;
+    }
+
+    .expense-legend-heading strong {
+        color: #f1f5f9;
+    }
+
+    .expense-legend-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .expense-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 3px;
+        display: inline-block;
+        flex-shrink: 0;
+    }
+
+    .expense-dot-fuel {
+        background: #3b82f6;
+    }
+
+    .expense-dot-maintenance {
+        background: #f59e0b;
+    }
+
+    .expense-amount {
+        font-size: 21px;
+        font-weight: 600;
+        color: #f1f5f9;
+    }
+
+    .expense-total {
+        color: #34d399;
+        font-weight: 600;
+    }
+
+    .report-period {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #94a3b8;
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+
+    /* RESPONSIVE LAYOUT */
+
+    @media (max-width: 1200px) {
+
+        .report-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .report-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 900px) {
+
+        .report-chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .report-statistics-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+    @media (max-width: 600px) {
+
+        .report-summary-grid,
+        .report-filter-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .expense-distribution {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .expense-legend {
+            width: 100%;
+        }
+
+        .report-card {
+            padding: 16px;
+        }
+
+        .report-value {
+            font-size: 23px;
+        }
+
+    }
+
+
+    /* PRINT REPORT */
+
+    @media print {
+
+        .report-actions,
+        .report-filter-section {
+            display: none !important;
+        }
+
+        .report-card {
+            break-inside: avoid;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .report-summary-grid,
+        .report-statistics-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .report-chart-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .report-table-container {
+            overflow: visible;
+        }
+
+        .report-table {
+            white-space: normal;
+        }
+
+        .report-table th,
+        .report-table td {
+            font-size: 9px;
+            padding: 6px 4px;
+        }
+
+    }
+
+</style>
+
+
+<!-- PAGE HEADER -->
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+
+        <h2 class="fw-bold mb-1">
+            Reports & Analytics
+        </h2>
+
+        <p class="text-secondary mb-0">
+            Monitor fleet expenses, maintenance costs,
+            fuel consumption, and vehicle performance.
+        </p>
+
+    </div>
+
+    <div class="report-actions">
+
+        <button
+            type="button"
+            class="btn btn-outline-secondary"
+            onclick="window.print()">
+
+            <i class="bi bi-printer me-2"></i>
+            Print Report
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<!-- REPORT FILTERS -->
+
+<div class="report-card report-filter-section mb-4">
+
+    <div class="report-heading">
+
+        <i class="bi bi-funnel me-2"></i>
+        Report Filters
+
+    </div>
+
+    <p class="report-subheading">
+        Select a reporting period and vehicle.
+    </p>
+
+    <form
+        method="GET"
+        action="{{ url_for('reports.reports_page') }}">
+
+        <div class="report-filter-grid">
+
+            <!-- YEAR -->
+
+            <div>
+
+                <label class="report-label" for="year">
+                    Year
+                </label>
+
+                <select
+                    name="year"
+                    id="year"
+                    class="report-filter">
+
+                    {% for year in years %}
+
+                    <option
+                        value="{{ year }}"
+                        {% if selected_year == year %}
+                        selected
+                        {% endif %}>
+
+                        {{ year }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- MONTH -->
+
+            <div>
+
+                <label class="report-label" for="month">
+                    Month
+                </label>
+
+                <select
+                    name="month"
+                    id="month"
+                    class="report-filter">
+
+                    <option value="0"
+                        {% if selected_month == 0 %}
+                        selected
+                        {% endif %}>
+                        All Months
+                    </option>
+
+                    {% for month in months %}
+
+                    <option
+                        value="{{ month.value }}"
+                        {% if selected_month == month.value %}
+                        selected
+                        {% endif %}>
+
+                        {{ month.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- VEHICLE -->
+
+            <div>
+
+                <label class="report-label" for="vehicle_id">
+                    Vehicle
+                </label>
+
+                <select
+                    name="vehicle_id"
+                    id="vehicle_id"
+                    class="report-filter">
+
+                    <option value="0"
+                        {% if selected_vehicle == 0 %}
+                        selected
+                        {% endif %}>
+                        All Vehicles
+                    </option>
+
+                    {% for vehicle in vehicles %}
+
+                    <option
+                        value="{{ vehicle.id }}"
+                        {% if selected_vehicle == vehicle.id %}
+                        selected
+                        {% endif %}>
+
+                        {{ vehicle.vehicle_name }}
+                        - {{ vehicle.plate_number }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- FILTER BUTTONS -->
+
+            <div class="d-flex gap-2">
+
+                <button
+                    type="submit"
+                    class="btn btn-primary flex-grow-1">
+
+                    <i class="bi bi-funnel me-1"></i>
+                    Apply
+
+                </button>
+
+                <a
+                    href="{{ url_for('reports.reports_page') }}"
+                    class="btn btn-outline-secondary"
+                    title="Reset filters"
+                    aria-label="Reset filters">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- SELECTED REPORTING PERIOD -->
+
+<div class="report-period">
+
+    <i class="bi bi-calendar3"></i>
+
+    <span>
+
+        Reporting Period:
+
+        {% if selected_month > 0 %}
+
+            {{ months[selected_month - 1].name }}
+            {{ selected_year }}
+
+        {% else %}
+
+            January - December {{ selected_year }}
+
+        {% endif %}
+
+        |
+
+        {% if selected_vehicle == 0 %}
+
+            All Vehicles
+
+        {% else %}
+
+            {% for vehicle in vehicles %}
+
+                {% if vehicle.id == selected_vehicle %}
+
+                    {{ vehicle.vehicle_name }}
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% endif %}
+
+    </span>
+
+</div>
+
+
+<!-- SUMMARY CARDS -->
+
+<div class="report-summary-grid">
+
+
+    <!-- FUEL EXPENSES -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-start mb-3">
+
+            <div class="report-label">
+                Total Fuel Expenses
+            </div>
+
+            <div class="report-icon report-blue">
+                <i class="bi bi-fuel-pump"></i>
+            </div>
+
+        </div>
+
+        <div class="report-value">
+
+            ₱{{ "{:,.2f}".format(summary.fuel_expense) }}
+
+        </div>
+
+        <div class="report-description">
+
+            {{ summary.total_transactions }}
+            recorded fuel transactions
+
+        </div>
+
+    </div>
+
+
+    <!-- MAINTENANCE EXPENSES -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-start mb-3">
+
+            <div class="report-label">
+                Maintenance Expenses
+            </div>
+
+            <div class="report-icon report-orange">
+                <i class="bi bi-wrench-adjustable"></i>
+            </div>
+
+        </div>
+
+        <div class="report-value">
+
+            ₱{{ "{:,.2f}".format(
+                summary.maintenance_expense
+            ) }}
+
+        </div>
+
+        <div class="report-description">
+
+            Actual cost of
+            {{ summary.total_maintenance_records }}
+            completed services
+
+        </div>
+
+    </div>
+
+
+    <!-- COMBINED FLEET EXPENSES -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-start mb-3">
+
+            <div class="report-label">
+                Total Fleet Expenses
+            </div>
+
+            <div class="report-icon report-green">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+        </div>
+
+        <div class="report-value expense-total">
+
+            ₱{{ "{:,.2f}".format(
+                summary.combined_expense
+            ) }}
+
+        </div>
+
+        <div class="report-description">
+            Combined fuel and maintenance expenses
+        </div>
+
+    </div>
+
+
+    <!-- FUEL CONSUMPTION -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-start mb-3">
+
+            <div class="report-label">
+                Fuel Purchased
+            </div>
+
+            <div class="report-icon report-green">
+                <i class="bi bi-droplet-half"></i>
+            </div>
+
+        </div>
+
+        <div class="report-value">
+
+            {{ "{:,.2f}".format(summary.total_liters) }} L
+
+        </div>
+
+        <div class="report-description">
+            Total liters of fuel purchased
+        </div>
+
+    </div>
+
+
+    <!-- FUEL EFFICIENCY -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-start mb-3">
+
+            <div class="report-label">
+                Average Fuel Efficiency
+            </div>
+
+            <div class="report-icon report-purple">
+                <i class="bi bi-speedometer2"></i>
+            </div>
+
+        </div>
+
+        <div class="report-value">
+
+            {% if summary.total_distance > 0 %}
+
+                {{ "{:,.2f}".format(
+                    summary.average_efficiency
+                ) }} km/L
+
+            {% else %}
+
+                N/A
+
+            {% endif %}
+
+        </div>
+
+        <div class="report-description">
+            Estimated distance traveled per liter
+        </div>
+
+    </div>
+
+
+    <!-- FUEL COST PER KILOMETER -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-start mb-3">
+
+            <div class="report-label">
+                Fuel Cost per Kilometer
+            </div>
+
+            <div class="report-icon report-blue">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+        </div>
+
+        <div class="report-value">
+
+            {% if summary.total_distance > 0 %}
+
+                ₱{{ "{:,.2f}".format(
+                    summary.cost_per_km
+                ) }}
+
+            {% else %}
+
+                N/A
+
+            {% endif %}
+
+        </div>
+
+        <div class="report-description">
+            Estimated fuel expense per kilometer
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADDITIONAL STATISTICS -->
+
+<div class="report-statistics-grid">
+
+
+    <!-- FUEL TRANSACTIONS -->
+
+    <div class="report-card">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="report-icon report-blue">
+                <i class="bi bi-receipt"></i>
+            </div>
+
+            <div>
+
+                <div class="report-label mb-1">
+                    Fuel Transactions
+                </div>
+
+                <div class="report-value mb-0">
+
+                    {{ summary.total_transactions }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- COMPLETED MAINTENANCE -->
+
+    <div class="report-card">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="report-icon report-orange">
+                <i class="bi bi-clipboard-check"></i>
+            </div>
+
+            <div>
+
+                <div class="report-label mb-1">
+                    Completed Maintenance
+                </div>
+
+                <div class="report-value mb-0">
+
+                    {{ summary.total_maintenance_records }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- DISTANCE TRAVELED -->
+
+    <div class="report-card">
+
+        <div class="d-flex align-items-center gap-3">
+
+            <div class="report-icon report-green">
+                <i class="bi bi-signpost-2"></i>
+            </div>
+
+            <div>
+
+                <div class="report-label mb-1">
+                    Recorded Distance Traveled
+                </div>
+
+                <div class="report-value mb-0">
+
+                    {{ "{:,.2f}".format(
+                        summary.total_distance
+                    ) }} km
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- EXPENSE DISTRIBUTION -->
+
+<div class="report-card mb-4">
+
+    <div class="report-heading">
+        Expense Distribution
+    </div>
+
+    <p class="report-subheading">
+        Breakdown of recorded fleet expenses
+        for the selected reporting period.
+    </p>
+
+    {% if summary.combined_expense > 0 %}
+
+    <div class="expense-distribution">
+
+        <!-- DOUGHNUT CHART -->
+
+        <div
+            class="expense-donut"
+            id="expenseDonut"
+            data-fuel-percentage="{{ fuel_percentage }}"
+            role="img"
+            aria-label="Fuel expenses {{ fuel_percentage }} percent,
+                        maintenance expenses {{ maintenance_percentage }} percent">
+
+            <div class="expense-donut-center">
+
+                <span>Total Expenses</span>
+
+                <strong>
+
+                    ₱{{ "{:,.2f}".format(
+                        summary.combined_expense
+                    ) }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- EXPENSE LEGEND -->
+
+        <div class="expense-legend">
+
+            <div class="expense-legend-item">
+
+                <div class="expense-legend-heading">
+
+                    <div class="expense-legend-label">
+
+                        <span class="expense-dot
+                                     expense-dot-fuel"></span>
+
+                        Fuel Expenses
+
+                    </div>
+
+                    <strong>{{ fuel_percentage }}%</strong>
+
+                </div>
+
+                <div class="expense-amount">
+
+                    ₱{{ "{:,.2f}".format(
+                        summary.fuel_expense
+                    ) }}
+
+                </div>
+
+            </div>
+
+
+            <div class="expense-legend-item">
+
+                <div class="expense-legend-heading">
+
+                    <div class="expense-legend-label">
+
+                        <span class="expense-dot
+                                     expense-dot-maintenance"></span>
+
+                        Maintenance Expenses
+
+                    </div>
+
+                    <strong>
+
+                        {{ maintenance_percentage }}%
+
+                    </strong>
+
+                </div>
+
+                <div class="expense-amount">
+
+                    ₱{{ "{:,.2f}".format(
+                        summary.maintenance_expense
+                    ) }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="report-empty">
+
+        <i class="bi bi-pie-chart"></i>
+
+        <h6>No Expense Records Available</h6>
+
+        <p class="mb-0">
+            Record fuel transactions or complete maintenance
+            services to view expense distribution.
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- MONTHLY COMBINED EXPENSE CHART -->
+
+<div class="report-card mb-4">
+
+    <div class="report-heading">
+        Monthly Fleet Expenses
+    </div>
+
+    <p class="report-subheading">
+
+        Annual fuel and maintenance expenditure
+        for {{ selected_year }}.
+
+    </p>
+
+    <img
+        src="data:image/png;base64,{{ expense_chart }}"
+        class="report-chart"
+        alt="Monthly fuel and maintenance expenses comparison">
+
+</div>
+
+
+<!-- CONSUMPTION AND EFFICIENCY CHARTS -->
+
+<div class="report-chart-grid">
+
+
+    <!-- MONTHLY FUEL CONSUMPTION -->
+
+    <div class="report-card">
+
+        <div class="report-heading">
+            Monthly Fuel Consumption
+        </div>
+
+        <p class="report-subheading">
+
+            Fuel purchased per month in {{ selected_year }}
+
+        </p>
+
+        <img
+            src="data:image/png;base64,{{ consumption_chart }}"
+            class="report-chart"
+            alt="Monthly fuel consumption chart">
+
+    </div>
+
+
+    <!-- MONTHLY FUEL EFFICIENCY -->
+
+    <div class="report-card">
+
+        <div class="report-heading">
+            Monthly Fuel Efficiency
+        </div>
+
+        <p class="report-subheading">
+
+            Estimated fuel performance in {{ selected_year }}
+
+        </p>
+
+        <img
+            src="data:image/png;base64,{{ efficiency_chart }}"
+            class="report-chart"
+            alt="Monthly fuel efficiency chart">
+
+    </div>
+
+</div>
+
+
+<!-- MONTHLY EXPENSE BREAKDOWN -->
+
+<div class="report-card mb-4">
+
+    <div class="report-heading">
+        Monthly Expense Breakdown
+    </div>
+
+    <p class="report-subheading">
+
+        Detailed monthly fuel and maintenance expenses
+        for {{ selected_year }}.
+
+    </p>
+
+    <div class="report-table-container">
+
+        <table class="report-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Month</th>
+                    <th>Fuel Expenses</th>
+                    <th>Maintenance Expenses</th>
+                    <th>Total Expenses</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for month in months %}
+
+                {% set index = loop.index0 %}
+
+                <tr>
+
+                    <td>
+                        {{ month.name }}
+                    </td>
+
+                    <td>
+
+                        ₱{{ "{:,.2f}".format(
+                            monthly_fuel_expenses[index]
+                        ) }}
+
+                    </td>
+
+                    <td>
+
+                        ₱{{ "{:,.2f}".format(
+                            monthly_maintenance_expenses[index]
+                        ) }}
+
+                    </td>
+
+                    <td class="expense-total">
+
+                        ₱{{ "{:,.2f}".format(
+                            monthly_combined_expenses[index]
+                        ) }}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+            <tfoot>
+
+                <tr>
+
+                    <td>
+                        <strong>Annual Total</strong>
+                    </td>
+
+                    <td>
+
+                        <strong>
+
+                            ₱{{ "{:,.2f}".format(
+                                monthly_fuel_expenses | sum
+                            ) }}
+
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                        <strong>
+
+                            ₱{{ "{:,.2f}".format(
+                                monthly_maintenance_expenses | sum
+                            ) }}
+
+                        </strong>
+
+                    </td>
+
+                    <td class="expense-total">
+
+                        ₱{{ "{:,.2f}".format(
+                            monthly_combined_expenses | sum
+                        ) }}
+
+                    </td>
+
+                </tr>
+
+            </tfoot>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- VEHICLE PERFORMANCE TABLE -->
+
+<div class="report-card mb-4">
+
+    <div class="report-heading">
+        Vehicle Performance Report
+    </div>
+
+    <p class="report-subheading">
+
+        Individual vehicle expenses and fuel performance
+        for the selected reporting period.
+
+    </p>
+
+    {% if vehicle_reports %}
+
+    <div class="report-table-container">
+
+        <table class="report-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Vehicle</th>
+                    <th>Fuel Transactions</th>
+                    <th>Services</th>
+                    <th>Fuel (L)</th>
+                    <th>Distance (km)</th>
+                    <th>Fuel Expenses</th>
+                    <th>Maintenance</th>
+                    <th>Total Expenses</th>
+                    <th>Efficiency</th>
+                    <th>Fuel Cost/km</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for vehicle in vehicle_reports %}
+
+                <tr>
+
+                    <!-- VEHICLE -->
+
+                    <td>
+
+                        <div class="fw-semibold">
+
+                            {{ vehicle.vehicle_name }}
+
+                        </div>
+
+                        <small class="text-secondary">
+
+                            {{ vehicle.plate_number }}
+
+                        </small>
+
+                    </td>
+
+
+                    <!-- FUEL TRANSACTIONS -->
+
+                    <td>
+
+                        {{ vehicle.total_transactions }}
+
+                    </td>
+
+
+                    <!-- COMPLETED SERVICES -->
+
+                    <td>
+
+                        {{ vehicle.total_maintenance_records }}
+
+                    </td>
+
+
+                    <!-- FUEL CONSUMPTION -->
+
+                    <td>
+
+                        {{ "{:,.2f}".format(
+                            vehicle.total_liters
+                        ) }}
+
+                    </td>
+
+
+                    <!-- DISTANCE -->
+
+                    <td>
+
+                        {{ "{:,.2f}".format(
+                            vehicle.total_distance
+                        ) }}
+
+                    </td>
+
+
+                    <!-- FUEL EXPENSE -->
+
+                    <td>
+
+                        ₱{{ "{:,.2f}".format(
+                            vehicle.fuel_expense
+                        ) }}
+
+                    </td>
+
+
+                    <!-- MAINTENANCE EXPENSE -->
+
+                    <td>
+
+                        ₱{{ "{:,.2f}".format(
+                            vehicle.maintenance_expense
+                        ) }}
+
+                    </td>
+
+
+                    <!-- COMBINED EXPENSE -->
+
+                    <td class="expense-total">
+
+                        ₱{{ "{:,.2f}".format(
+                            vehicle.combined_expense
+                        ) }}
+
+                    </td>
+
+
+                    <!-- FUEL EFFICIENCY -->
+
+                    <td>
+
+                        {% if vehicle.total_distance > 0 %}
+
+                        <span class="text-success">
+
+                            {{ "{:,.2f}".format(
+                                vehicle.average_efficiency
+                            ) }} km/L
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="text-secondary">
+                            N/A
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- FUEL COST PER KM -->
+
+                    <td>
+
+                        {% if vehicle.total_distance > 0 %}
+
+                            ₱{{ "{:,.2f}".format(
+                                vehicle.cost_per_km
+                            ) }}
+
+                        {% else %}
+
+                            N/A
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="report-empty">
+
+        <i class="bi bi-bar-chart"></i>
+
+        <h6>No Vehicle Reports Available</h6>
+
+        <p class="mb-0">
+
+            Register vehicles and record fuel transactions
+            or maintenance services to generate reports.
+
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- REPORT INFORMATION -->
+
+<div class="report-card">
+
+    <div class="d-flex align-items-start gap-3">
+
+        <i class="bi bi-info-circle text-primary fs-5"></i>
+
+        <div>
+
+            <div class="report-heading">
+                About This Report
+            </div>
+
+            <p class="report-description mb-0">
+
+                Reports are generated from recorded fuel
+                transactions and completed maintenance
+                services. Total fleet expenses include
+                actual fuel and maintenance costs.
+                Estimated maintenance costs are excluded.
+
+                Fuel efficiency and fuel cost per kilometer
+                are estimated using consecutive odometer
+                readings. At least two valid fuel records
+                for a vehicle are needed to calculate its
+                performance.
+
+                Charts and the monthly expense breakdown
+                display annual trends, while summary cards,
+                expense distribution, and vehicle reports
+                follow the selected reporting period.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- EXPENSE DISTRIBUTION SCRIPT -->
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const donut = document.getElementById("expenseDonut");
+
+        if (!donut) {
+            return;
+        }
+
+        const rawPercentage = Number(
+            donut.dataset.fuelPercentage
+        );
+
+        const fuelPercentage = Number.isFinite(rawPercentage)
+            ? Math.max(0, Math.min(100, rawPercentage))
+            : 0;
+
+        donut.style.background = `conic-gradient(
+            #3b82f6 0% ${fuelPercentage}%,
+            #f59e0b ${fuelPercentage}% 100%
+        )`;
+
+    });
+
+</script>
+
+{% endblock %}
