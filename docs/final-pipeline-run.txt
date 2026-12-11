@@ -1,32 +1,32 @@
-
+﻿
 ========================================================================
 FLEETTRACK DATA PROCESSING PIPELINE
 ========================================================================
-Run ID: e5523c974cf54298bb459314878fce64
-Started: 2026-12-11T01:53:28.108423+00:00
-Finished: 2026-12-11T01:53:28.118325+00:00
+Run ID: da90cecab5604e6db5e0bae3ab4d3628
+Started: 2026-12-11T04:56:05.433664+00:00
+Finished: 2026-12-11T04:56:05.445974+00:00
 Status: SUCCESS
 ------------------------------------------------------------------------
 Stage          Input  Output  Rejected     Time (ms)      Status
 ------------------------------------------------------------------------
-Acquire            0     141         0         0.793     success
-Validate         141     141         0         0.464     success
-Clean            141     141         0         0.446     success
-Process          141     141         0         1.059     success
-Store            141     141         0         4.410     success
-Serve            141     141         0         0.195     success
+Acquire            0     140         0         0.455     success
+Validate         140     140         0         0.263     success
+Clean            140     140         0         0.435     success
+Process          140     140         0         0.768     success
+Store            140     140         0         6.308     success
+Serve            140     140         0         0.301     success
 ------------------------------------------------------------------------
 Successful stages: 6
 Failed stages: 0
-Total duration: 9.874 ms
+Total duration: 12.302 ms
 
 ANALYTICS SUMMARY
 ------------------------------------------------------------------------
-Total records: 141
+Total records: 140
 Fuel expenses: PHP 279,173.17
-Maintenance expenses: PHP 127,684.28
-Combined expenses: PHP 406,857.45
+Maintenance expenses: PHP 126,090.04
+Combined expenses: PHP 405,263.21
 Totals verified: True
 
-Execution report: /mnt/data/current_merge/FleetTrack/pipeline/output/latest_execution.json
+Execution report: C:\Users\Genne\Desktop\CS-17-FleetTrack\pipeline\output\latest_execution.json
 ========================================================================

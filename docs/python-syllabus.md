@@ -8,7 +8,7 @@
 | Multiplication | models/reports.py, get_monthly_expenses (list repetition); fuel transaction calculations in models/fuel.py |
 | Floor division | models/expenses.py, total_expenses; routes/maintenance.py, maintenance_list |
 | Modulo | scripts/seed.py, seed_database |
-| Exponentiation | Not yet demonstrated in working code |
+| Exponentiation (`**`) | `models/reports.py` — `Report.get_fuel_performance()` | Calculates fuel efficiency variance using `** 2` and population standard deviation using `** 0.5`. Verified by five automated tests in `tests/test_efficiency_variation.py`. |
 | if/elif/else | routes/users.py; routes/auth.py |
 | for, continue | scripts/seed.py, seed_database |
 | while, break | services/holidays.py, check (bounded next-business-day search) |

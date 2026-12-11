@@ -4,8 +4,7 @@ import os
 import random
 
 # Local demonstration credentials only.
-OWNER_PASSWORD = "Password123"
-EMPLOYEE_PASSWORD = "Password123"
+from getpass import getpass
 from werkzeug.security import generate_password_hash
 
 from app import app
@@ -21,7 +20,10 @@ def seed_database():
 
         db = get_db()
 
-        password = EMPLOYEE_PASSWORD
+        password = getpass("Password for new local demo accounts: ")
+
+        if not 8 <= len(password) <= 128:
+            raise ValueError("Password must contain 8 to 128 characters.")
         owner_email = "owner@example.com"
         owner_created = False
 
@@ -35,21 +37,105 @@ def seed_database():
 
             db.execute("BEGIN IMMEDIATE")
 
-            owners = db.execute("SELECT id, is_active, email FROM users WHERE role = 'fleet_owner'").fetchall()
+            owners = db.execute("""
+                SELECT id, is_active, email
+                FROM users
+                WHERE role = 'fleet_owner'
+                ORDER BY id ASC
+            """).fetchall()
             if not owners:
                 if db.execute("SELECT 1 FROM users LIMIT 1").fetchone():
                     raise RuntimeError("Existing users without an owner: resolve this manually.")
                 cursor = db.execute("""
                     INSERT INTO users (full_name, email, password_hash, role, is_active)
                     VALUES (?, ?, ?, 'fleet_owner', 1)
-                """, ("Andrea Villareal", owner_email, generate_password_hash(OWNER_PASSWORD)))
+                """, ("Andrea Villareal", owner_email, generate_password_hash(password)))
                 owner_id = cursor.lastrowid
                 owner_created = True
-            elif len(owners) == 1 and owners[0]["is_active"]:
-                owner_id = owners[0]["id"]
-                owner_email = owners[0]["email"]
             else:
-                raise RuntimeError("Exactly one active Fleet Owner is required.")
+                active_owners = [
+                    owner for owner in owners
+                    if owner["is_active"]
+                ]
+
+                if not active_owners:
+                    raise RuntimeError("An active Fleet Owner is required.")
+
+                owner_id = active_owners[0]["id"]
+                owner_email = active_owners[0]["email"]
+
+                        # ======================================
+            # CREATE ADDITIONAL DEMO FLEET OWNERS
+            # ======================================
+
+
+            owner_count = db.execute("""
+                SELECT COUNT(*)
+                FROM users
+                WHERE role = 'fleet_owner'
+            """).fetchone()[0]
+
+            if owner_count < 20:
+                demo_password = getpass(
+                    "Password for additional local demo owners: "
+                )
+
+                if not 8 <= len(demo_password) <= 128:
+                    raise ValueError(
+                        "Password must contain 8 to 128 characters."
+                    )
+
+                number = 1
+
+                while owner_count < 20:
+                    email = f"fleet_owner{number:02d}@example.com"
+                    number += 1
+
+                    existing = db.execute("""
+                        SELECT id FROM users
+                        WHERE lower(email) = ?
+                    """, (email,)).fetchone()
+
+                    if existing:
+                        continue
+
+                    name = f"Demo Fleet Owner {number - 1:02d}"
+
+                    cursor = db.execute("""
+                        INSERT INTO users (
+                            full_name,
+                            email,
+                            password_hash,
+                            role,
+                            is_active,
+                            created_by
+                        )
+                        VALUES (?, ?, ?, 'fleet_owner', 1, ?)
+                    """, (
+                        name,
+                        email,
+                        generate_password_hash(demo_password),
+                        owner_id
+                    ))
+
+                    db.execute("""
+                        INSERT INTO audit_logs (
+                            user_id,
+                            action,
+                            module,
+                            target_id,
+                            description
+                        )
+                        VALUES (?, ?, ?, ?, ?)
+                    """, (
+                        owner_id,
+                        "CREATE_USER",
+                        "users",
+                        cursor.lastrowid,
+                        f"Created local demo owner: {name}"
+                    ))
+
+                    owner_count += 1
 
 
             # ======================================
@@ -475,10 +561,10 @@ def seed_database():
         print("Existing records preserved.")
         print(f"Fleet Owner email: {owner_email}")
         if owner_created:
-            print("New Fleet Owner password: " + OWNER_PASSWORD)
+            print("New Fleet Owner password configured securely.")
         else:
             print("Existing Fleet Owner password unchanged.")
-        print("New employee password: " + EMPLOYEE_PASSWORD)
+        print("New employee accounts use the supplied demo password.")
 
 
 if __name__ == "__main__":
