@@ -12,7 +12,7 @@ test_driver_maintenance_denied (test_api_v2.TestAPI.test_driver_maintenance_deni
 test_employee_reports_denied (test_api_v2.TestAPI.test_employee_reports_denied) ... ok
 test_guest_denied (test_api_v2.TestAPI.test_guest_denied) ... ok
 test_health (test_api_v2.TestAPI.test_health) ... ok
-test_health_database_failure (test_api_v2.TestAPI.test_health_database_failure) ... [2026-12-11 02:04:00,361] ERROR in api_v2: Database API error: private detail
+test_health_database_failure (test_api_v2.TestAPI.test_health_database_failure) ... [2026-12-11 13:13:23,554] ERROR in api_v2: Database API error: private detail
 ok
 test_inactive_account (test_api_v2.TestAPI.test_inactive_account) ... ok
 test_invalid_pagination (test_api_v2.TestAPI.test_invalid_pagination) ... ok
@@ -46,6 +46,11 @@ test_foreign_keys_are_enabled (test_database.TestDatabase.test_foreign_keys_are_
 test_new_database_has_no_users (test_database.TestDatabase.test_new_database_has_no_users) ... ok
 test_new_database_has_no_vehicles (test_database.TestDatabase.test_new_database_has_no_vehicles) ... ok
 test_previous_test_records_do_not_exist (test_database.TestDatabase.test_previous_test_records_do_not_exist) ... ok
+test_different_efficiency_readings (test_efficiency_variation.TestEfficiencyVariation.test_different_efficiency_readings) ... ok
+test_empty_fuel_logs (test_efficiency_variation.TestEfficiencyVariation.test_empty_fuel_logs) ... ok
+test_identical_efficiency_readings (test_efficiency_variation.TestEfficiencyVariation.test_identical_efficiency_readings) ... ok
+test_non_increasing_odometer (test_efficiency_variation.TestEfficiencyVariation.test_non_increasing_odometer) ... ok
+test_single_efficiency_reading (test_efficiency_variation.TestEfficiencyVariation.test_single_efficiency_reading) ... ok
 test_empty_and_large (test_expenses.ExpenseTests.test_empty_and_large) ... ok
 test_inherited_constructor (test_expenses.ExpenseTests.test_inherited_constructor) ... ok
 test_invalid (test_expenses.ExpenseTests.test_invalid) ... ok
@@ -89,18 +94,18 @@ test_zero_maintenance_cost_boundary (test_expenses_v2.TestExpenseValidation.test
 test_empty_vehicle (test_fuel_comparison.FuelComparisonTests.test_empty_vehicle) ... ok
 test_equal_current_odometer (test_fuel_comparison.FuelComparisonTests.test_equal_current_odometer) ... ok
 test_invalid_date (test_fuel_comparison.FuelComparisonTests.test_invalid_date) ... ok
-test_invalid_numeric (test_fuel_comparison.FuelComparisonTests.test_invalid_numeric) ... [2026-12-11 02:04:03,457] ERROR in app: Exception on / [POST]
+test_invalid_numeric (test_fuel_comparison.FuelComparisonTests.test_invalid_numeric) ... [2026-12-11 13:13:27,585] ERROR in app: Exception on / [POST]
 Traceback (most recent call last):
-  File "/mnt/data/current_merge/test_deps/flask/app.py", line 1511, in wsgi_app
+  File "C:\Users\Genne\Desktop\CS-17-FleetTrack\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
     response = self.full_dispatch_request()
-  File "/mnt/data/current_merge/test_deps/flask/app.py", line 919, in full_dispatch_request
+  File "C:\Users\Genne\Desktop\CS-17-FleetTrack\.venv\Lib\site-packages\flask\app.py", line 919, in full_dispatch_request
     rv = self.handle_user_exception(e)
-  File "/mnt/data/current_merge/test_deps/flask/app.py", line 917, in full_dispatch_request
+  File "C:\Users\Genne\Desktop\CS-17-FleetTrack\.venv\Lib\site-packages\flask\app.py", line 917, in full_dispatch_request
     rv = self.dispatch_request()
-  File "/mnt/data/current_merge/test_deps/flask/app.py", line 902, in dispatch_request
+  File "C:\Users\Genne\Desktop\CS-17-FleetTrack\.venv\Lib\site-packages\flask\app.py", line 902, in dispatch_request
     return self.ensure_sync(self.view_functions[rule.endpoint])(**view_args)  # type: ignore[no-any-return]
            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
-  File "/mnt/data/sidebar_update/FleetTrack/ai-slop/fuel_log.py", line 113, in fuel_log
+  File "C:\Users\Genne\Desktop\CS-17-FleetTrack\ai-slop\fuel_log.py", line 113, in fuel_log
     liters = float(request.form["liters"])
 ValueError: could not convert string to float: 'abc'
 ok
@@ -159,7 +164,7 @@ test_full_run_and_persistence (test_pipeline.PipelineTests.test_full_run_and_per
 test_owner_routes_and_api_contract (test_pipeline.PipelineTests.test_owner_routes_and_api_contract) ... ok
 test_rejected_records_and_counts (test_pipeline.PipelineTests.test_rejected_records_and_counts) ... ok
 test_run_form_and_csrf (test_pipeline.PipelineTests.test_run_form_and_csrf) ... ok
-test_tampered_results_rejected (test_pipeline.PipelineTests.test_tampered_results_rejected) ... [2026-12-11 02:04:07,309] ERROR in api: Pipeline API error: [Serve] Stored totals do not balance.
+test_tampered_results_rejected (test_pipeline.PipelineTests.test_tampered_results_rejected) ... [2026-12-11 13:13:32,583] ERROR in api: Pipeline API error: [Serve] Stored totals do not balance.
 ok
 test_boundary_empty (test_pipeline_stages.TestAcquire.test_boundary_empty) ... ok
 test_negative (test_pipeline_stages.TestAcquire.test_negative) ... ok
@@ -204,6 +209,6 @@ test_user_pagination_and_boundaries (test_table_sorting.TableSortingTests.test_u
 test_user_search_by_name_and_email (test_table_sorting.TableSortingTests.test_user_search_by_name_and_email) ... ok
 
 ----------------------------------------------------------------------
-Ran 188 tests in 13.292s
+Ran 193 tests in 17.294s
 
 OK

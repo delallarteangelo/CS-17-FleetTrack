@@ -77,10 +77,11 @@ class Report:
             "total_maintenance_records":
                 maintenance["total_maintenance_records"],
 
-            # Existing fuel performance
+            # Fuel performance and efficiency variation
             "total_distance": performance["total_distance"],
             "average_efficiency": performance["average_efficiency"],
-            "cost_per_km": performance["cost_per_km"]
+            "cost_per_km": performance["cost_per_km"],
+            "efficiency_std_dev": performance["efficiency_std_dev"]
         }
 
 
@@ -176,6 +177,7 @@ class Report:
         total_liters = 0
         total_cost = 0
 
+        efficiency_readings = []
         previous_readings = {}
 
         for log in logs:
@@ -213,6 +215,11 @@ class Report:
                     total_liters += log["fuel_liters"]
                     total_cost += log["total_cost"]
 
+                    if log["fuel_liters"] > 0:
+                        efficiency_readings.append(
+                            distance / log["fuel_liters"]
+                        )
+
             previous_readings[vid] = current_odometer
 
         average_efficiency = (
@@ -227,10 +234,26 @@ class Report:
             else 0
         )
 
+        efficiency_std_dev = 0.0
+
+        if efficiency_readings:
+            mean_efficiency = (
+                sum(efficiency_readings)
+                / len(efficiency_readings)
+            )
+
+            variance = sum(
+                (reading - mean_efficiency) ** 2
+                for reading in efficiency_readings
+            ) / len(efficiency_readings)
+
+            efficiency_std_dev = variance ** 0.5
+
         return {
             "total_distance": round(total_distance, 2),
             "average_efficiency": round(average_efficiency, 2),
-            "cost_per_km": round(cost_per_km, 2)
+            "cost_per_km": round(cost_per_km, 2),
+            "efficiency_std_dev": round(efficiency_std_dev, 2)
         }
 
 
