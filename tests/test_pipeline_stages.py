@@ -20,7 +20,18 @@ from services.exceptions import PipelineError
 def raw_data():
     return {
         'vehicle_ids': {1}, 'record_count': 2,
-        'fuel_records': [dict(id=1, vehicle_id=1, transaction_date='2026-01-01', odometer_reading=100, fuel_liters=10, price_per_liter=60, total_cost=600)],
+        'fuel_records': [
+            dict(
+                id=1,
+                vehicle_id=1,
+                transaction_date='2026-01-01',
+                odometer_reading=100,
+                fuel_liters=10,
+                price_per_liter=60,
+                gas_station='  Petron   -   Lingayen  ',
+                total_cost=600
+            )
+        ],
         'maintenance_records': [dict(id=1, vehicle_id=1, service_date='2026-02-01', odometer_reading=200, maintenance_name='  Oil   Change  ', actual_cost=400, service_provider=None, remarks='  Test  ')]
     }
 
@@ -37,12 +48,19 @@ class TestAcquire(DatabaseTestCase):
     def test_positive(self):
         self.db.execute("INSERT INTO vehicles (vehicle_name, plate_number, vehicle_type, make_model, year, fuel_type, current_odometer, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ('Test Van', 'TEST-001', 'Van', 'Test Model', 2020, 'Diesel', 0, 'Active'))
         vehicle_id = self.db.execute('SELECT id FROM vehicles').fetchone()[0]
-        self.db.execute('INSERT INTO fuel_logs (vehicle_id, transaction_date, odometer_reading, fuel_liters, price_per_liter, total_cost) VALUES (?, ?, ?, ?, ?, ?)', (vehicle_id, '2026-01-01', 100, 10, 60, 600))
+        self.db.execute(
+            'INSERT INTO fuel_logs (vehicle_id, transaction_date, odometer_reading, fuel_liters, price_per_liter, gas_station, total_cost) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            (vehicle_id, '2026-01-01', 100, 10, 60, 'Petron', 600)
+        )
         self.db.commit()
         result = acquire_data()
         self.assertEqual(result['record_count'], 1)
         self.assertEqual(result['vehicle_ids'], {vehicle_id})
         self.assertEqual(result['fuel_records'][0]['total_cost'], 600)
+        self.assertEqual(
+            result['fuel_records'][0]['gas_station'],
+            'Petron'
+        )
 
     def test_negative(self):
         with patch('pipeline.acquire.get_db', side_effect=sqlite3.OperationalError('test failure')):
@@ -68,6 +86,35 @@ class TestValidate(unittest.TestCase):
                 self.assertEqual(result['rejected_count'], 1)
                 self.assertEqual(result['valid_count'], 1)
 
+    def test_invalid_gas_station(self):
+        for station in ('', '   ', 123, 'A' * 101):
+            with self.subTest(gas_station=station):
+                data = raw_data()
+                data['fuel_records'][0]['gas_station'] = station
+
+                result = validate_data(data)
+
+                self.assertEqual(result['rejected_count'], 1)
+                self.assertEqual(result['valid_count'], 1)
+
+    def test_legacy_missing_gas_station(self):
+        data = raw_data()
+        del data['fuel_records'][0]['gas_station']
+
+        result = validate_data(data)
+
+        self.assertEqual(result['valid_count'], 2)
+        self.assertEqual(result['rejected_count'], 0)
+
+    def test_legacy_null_gas_station(self):
+        data = raw_data()
+        data['fuel_records'][0]['gas_station'] = None
+
+        result = validate_data(data)
+
+        self.assertEqual(result['valid_count'], 2)
+        self.assertEqual(result['rejected_count'], 0)
+
     def test_duplicate(self):
         data = raw_data()
         data['fuel_records'].append(data['fuel_records'][0].copy())
@@ -88,9 +135,28 @@ class TestClean(unittest.TestCase):
         result = clean_data(validate_data(raw_data()))
         self.assertEqual(result['record_count'], 2)
         self.assertEqual(result['records'][0]['expense_amount'], 600)
+        self.assertEqual(
+            result['records'][0]['gas_station'],
+            'Petron - Lingayen'
+        )
         self.assertEqual(result['records'][1]['description'], 'Oil Change')
         self.assertEqual(result['records'][1]['service_provider'], '')
         self.assertEqual(result['records'][1]['remarks'], 'Test')
+
+    def test_clean_legacy_gas_station(self):
+        data = raw_data()
+        data['fuel_records'][0]['gas_station'] = None
+
+        result = clean_data(validate_data(data))
+
+        self.assertIsNone(
+            result['records'][0]['gas_station']
+        )
+
+        self.assertEqual(
+            result['records'][0]['expense_amount'],
+            600
+        )
 
     def test_negative(self):
         with self.assertRaises(PipelineError):

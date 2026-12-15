@@ -23,7 +23,14 @@ class FuelComparisonTests(DatabaseTestCase):
         self.client = self.raw.app.test_client()
         self.vehicle_id = self.db.execute("INSERT INTO vehicles (vehicle_name, plate_number, vehicle_type, make_model, year, fuel_type, current_odometer, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", ('Comparison Vehicle','CMP-001','Van','Demo Van',2020,'Diesel',1000,'Active')).lastrowid
         self.db.commit()
-        self.form = dict(vehicle_id=str(self.vehicle_id), transaction_date='2026-12-08', odometer_reading='1500', fuel_liters='40', price_per_liter='60')
+        self.form = dict(
+            vehicle_id=str(self.vehicle_id),
+            transaction_date='2026-12-08',
+            odometer_reading='1500',
+            fuel_liters='40',
+            price_per_liter='60',
+            gas_station='Petron'
+        )
         self.app.register_blueprint(fuel_bp)
         from routes.auth import auth
         self.app.register_blueprint(auth)
@@ -102,12 +109,13 @@ class FuelComparisonTests(DatabaseTestCase):
 
         with closing(sqlite3.connect(self.database_path)) as connection:
             row = connection.execute(
-                "SELECT total_cost FROM fuel_logs WHERE id = ?",
+                "SELECT total_cost, gas_station FROM fuel_logs WHERE id = ?",
                 (log_id,)
             ).fetchone()
 
         self.assertIsNotNone(row)
         self.assertEqual(row[0], 2400)
+        self.assertEqual(row[1], 'Petron')
 
 if __name__ == '__main__':
     unittest.main()
