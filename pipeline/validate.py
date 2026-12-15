@@ -101,6 +101,27 @@ def validate_fuel_record(record, vehicle_ids):
         "Total fuel cost"
     )
 
+    gas_station = record.get("gas_station")
+
+    if gas_station is not None:
+
+        if not isinstance(gas_station, str):
+            raise DataValidationError(
+                "Gas station must be text."
+            )
+
+        normalized_station = " ".join(gas_station.split())
+
+        if not normalized_station:
+            raise DataValidationError(
+                "Gas station must not be empty."
+            )
+
+        if len(normalized_station) > 100:
+            raise DataValidationError(
+                "Gas station must not exceed 100 characters."
+            )
+
 
 def validate_maintenance_record(record, vehicle_ids):
     """Validate an individual maintenance record."""

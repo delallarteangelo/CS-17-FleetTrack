@@ -323,6 +323,19 @@ def seed_database():
 
                     total = round(liters * price, 2)
 
+                    gas_station = rng.choice([
+                        "Petron",
+                        "Shell",
+                        "Caltex",
+                        "Phoenix",
+                        "Cleanfuel",
+                        "SEAOIL",
+                        "Unioil",
+                        "Jetti",
+                        "PTT",
+                        "Flying V"
+                    ])
+
                     db.execute("""
                         INSERT INTO fuel_logs (
                             vehicle_id,
@@ -330,16 +343,18 @@ def seed_database():
                             odometer_reading,
                             fuel_liters,
                             price_per_liter,
+                            gas_station,
                             total_cost,
                             created_by
                         )
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                     """, (
                         vehicle_id,
                         transaction_date.isoformat(),
                         odometer,
                         liters,
                         price,
+                        gas_station,
                         total,
                         driver_id
                     ))
