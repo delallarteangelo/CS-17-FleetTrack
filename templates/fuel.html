@@ -65,7 +65,7 @@
             <input
                 type="text"
                 id="fuelSearch"
-                placeholder="Search fuel logs..."
+                placeholder="Search vehicle, station, date..."
             >
         </div>
 
@@ -81,6 +81,7 @@
                     <th>DATE</th>
                     <th>ODOMETER</th>
                     <th>FUEL (L)</th>
+                    <th>GAS STATION</th>
                     <th>PRICE/LITER</th>
                     <th>TOTAL COST</th>
                     {% if session.get('role') in ('fleet_owner', 'driver') %}
@@ -115,6 +116,17 @@
                     </td>
 
                     <td>{{ "%.2f"|format(log['fuel_liters']) }}</td>
+
+                                        <td>
+                        {% if log['gas_station'] %}
+                            <i class="bi bi-geo-alt"></i>
+                            {{ log['gas_station'] }}
+                        {% else %}
+                            <span style="color: var(--text-muted);">
+                                Not specified
+                            </span>
+                        {% endif %}
+                    </td>
 
                     <td>
                         ₱{{ "%.2f"|format(log['price_per_liter']) }}
@@ -167,7 +179,7 @@
                 {% else %}
 
                 <tr>
-                    <td colspan="7" class="empty-table">
+                    <td colspan="8" class="empty-table">
                         <i class="bi bi-fuel-pump"></i>
                         <strong>No fuel transactions recorded</strong>
                         <span>
