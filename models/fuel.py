@@ -86,11 +86,21 @@ class FuelLog:
         # Lock writes while rechecking mileage to prevent stale submissions.
         with db:
             db.execute("BEGIN IMMEDIATE")
-            vehicle = db.execute("SELECT current_odometer, status FROM vehicles WHERE id = ?", (data["vehicle_id"],)).fetchone()
+
+            vehicle = db.execute(
+                "SELECT current_odometer, status FROM vehicles WHERE id = ?",
+                (data["vehicle_id"],)
+            ).fetchone()
+
             if vehicle is None or vehicle["status"] != "Active":
                 raise ValueError("Select an active vehicle.")
+
             if data["odometer_reading"] <= vehicle["current_odometer"]:
-                raise ValueError(f"Odometer must be greater than {vehicle['current_odometer']:,.1f} km.")
+                raise ValueError(
+                    f"Odometer must be greater than "
+                    f"{vehicle['current_odometer']:,.1f} km."
+                )
+
             cursor = db.execute("""
                 INSERT INTO fuel_logs (
                     vehicle_id,
@@ -98,21 +108,31 @@ class FuelLog:
                     odometer_reading,
                     fuel_liters,
                     price_per_liter,
-                    total_cost, created_by
+                    gas_station,
+                    total_cost,
+                    created_by
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 data["vehicle_id"],
                 data["transaction_date"],
                 data["odometer_reading"],
                 data["fuel_liters"],
                 data["price_per_liter"],
-                total_cost, data.get("created_by")
+                data.get("gas_station"),
+                total_cost,
+                data.get("created_by")
             ))
 
             if data.get("created_by") is not None:
                 from models.user import User
-                User.log_activity(data["created_by"], "CREATE_FUEL", "fuel", cursor.lastrowid)
+
+                User.log_activity(
+                    data["created_by"],
+                    "CREATE_FUEL",
+                    "fuel",
+                    cursor.lastrowid
+                )
 
         return cursor.lastrowid
 
@@ -126,6 +146,16 @@ class FuelLog:
             2
         )
 
+        existing_log = FuelLog.get_by_id(log_id)
+
+        if existing_log is None:
+            raise ValueError("Fuel log not found.")
+
+        gas_station = data.get(
+            "gas_station",
+            existing_log["gas_station"]
+        )
+
         db.execute("""
             UPDATE fuel_logs
             SET
@@ -134,6 +164,7 @@ class FuelLog:
                 odometer_reading = ?,
                 fuel_liters = ?,
                 price_per_liter = ?,
+                gas_station = ?,
                 total_cost = ?
             WHERE id = ?
         """, (
@@ -142,6 +173,7 @@ class FuelLog:
             data["odometer_reading"],
             data["fuel_liters"],
             data["price_per_liter"],
+            gas_station,
             total_cost,
             log_id
         ))
@@ -291,3 +323,43 @@ class FuelLog:
             return 0
 
         return round(total_distance / total_liters, 2)
+
+    @staticmethod
+    def get_gas_station_comparison():
+
+        db = get_db()
+
+        return db.execute("""
+            WITH ranked_prices AS (
+                SELECT
+                    TRIM(fuel_logs.gas_station) AS gas_station,
+                    vehicles.fuel_type,
+                    fuel_logs.price_per_liter,
+                    fuel_logs.transaction_date,
+                    ROW_NUMBER() OVER (
+                        PARTITION BY
+                            LOWER(TRIM(fuel_logs.gas_station)),
+                            vehicles.fuel_type
+                        ORDER BY
+                            fuel_logs.transaction_date DESC,
+                            fuel_logs.id DESC
+                    ) AS row_num
+                FROM fuel_logs
+                JOIN vehicles
+                    ON fuel_logs.vehicle_id = vehicles.id
+                WHERE fuel_logs.gas_station IS NOT NULL
+                  AND TRIM(fuel_logs.gas_station) != ''
+                  AND fuel_logs.price_per_liter > 0
+            )
+            SELECT
+                gas_station,
+                fuel_type,
+                price_per_liter,
+                transaction_date
+            FROM ranked_prices
+            WHERE row_num = 1
+            ORDER BY
+                fuel_type ASC,
+                price_per_liter ASC,
+                gas_station ASC
+        """).fetchall()

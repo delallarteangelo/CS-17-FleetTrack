@@ -60,6 +60,24 @@ def validate_fuel_data(form, log_id=None):
             "Price per liter must be greater than zero."
         )
 
+    # VALIDATE GAS STATION
+    gas_station = form.get("gas_station", "")
+
+    if not isinstance(gas_station, str):
+        raise ValueError("Please enter a valid gas station.")
+
+    gas_station = " ".join(gas_station.split())
+
+    if not gas_station:
+        raise ValueError(
+            "Please enter the gas station name."
+        )
+
+    if len(gas_station) > 100:
+        raise ValueError(
+            "Gas station name must not exceed 100 characters."
+        )
+
     db = get_db()
 
     vehicle = db.execute("""
@@ -206,7 +224,8 @@ def validate_fuel_data(form, log_id=None):
         "transaction_date": date_string,
         "odometer_reading": odometer,
         "fuel_liters": liters,
-        "price_per_liter": price
+        "price_per_liter": price,
+        "gas_station": gas_station
     }
 
 

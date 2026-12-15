@@ -73,14 +73,58 @@ class ApiTests(unittest.TestCase):
 
     def test_fuel_and_reports(self):
         vid=self.create()
-        data=dict(vehicle_id=vid,transaction_date=date.today().isoformat(),odometer_reading=100,fuel_liters=10,price_per_liter=60)
+        data=dict(vehicle_id=vid,transaction_date=date.today().isoformat(),odometer_reading=100,fuel_liters=10,price_per_liter=60,gas_station='Petron')
         self.assertEqual(self.client.post('/api/fuel-logs',json=data).status_code,400)
         data['odometer_reading']=101
         r=self.client.post('/api/fuel-logs',json=data)
         self.assertEqual(r.status_code,201,r.get_data(as_text=True))
-        self.assertEqual(len(self.client.get('/api/fuel-logs').json),1)
+        logs = self.client.get('/api/fuel-logs').json
+        self.assertEqual(len(logs), 1)
+        self.assertEqual(logs[0]['gas_station'], 'Petron')
         self.assertEqual(self.client.get('/api/reports').json['total_expense'],600)
         self.assertEqual(self.client.get('/api/reports?month=13').status_code,400)
+
+    def test_fuel_gas_station_validation(self):
+        vid = self.create()
+
+        data = dict(
+            vehicle_id=vid,
+            transaction_date=date.today().isoformat(),
+            odometer_reading=101,
+            fuel_liters=10,
+            price_per_liter=60
+        )
+
+        # Missing gas station must be rejected.
+        response = self.client.post('/api/fuel-logs', json=data)
+        self.assertEqual(response.status_code, 400)
+
+        # Invalid gas station values must be rejected.
+        for station in ('', '   ', None, 123, 'A' * 101):
+            with self.subTest(gas_station=station):
+                response = self.client.post(
+                    '/api/fuel-logs',
+                    json=dict(data, gas_station=station)
+                )
+                self.assertEqual(response.status_code, 400)
+
+        # Valid station names must be normalized and saved.
+        response = self.client.post(
+            '/api/fuel-logs',
+            json=dict(data, gas_station='  Petron   -   Lingayen  ')
+        )
+
+        self.assertEqual(
+            response.status_code,
+            201,
+            response.get_data(as_text=True)
+        )
+
+        logs = self.client.get('/api/fuel-logs').json
+
+        self.assertEqual(len(logs), 1)
+        self.assertEqual(logs[0]['gas_station'], 'Petron - Lingayen')
+        self.assertEqual(logs[0]['total_cost'], 600)
 
     def test_maintenance(self):
         vid=self.create(); self.login(3,'mechanic')

@@ -93,6 +93,134 @@ class TestAPI(DatabaseTestCase):
         self.check('/fuel-logs',200)
         self.check('/fuel-logs/999',404)
 
+
+    def test_gas_station_comparison_guest_denied(self):
+        self.assertEqual(
+            self.check('/fuel-stations/comparison', 401),
+            'AUTHENTICATION_REQUIRED'
+        )
+
+    def test_gas_station_comparison_employee_denied(self):
+        for role in ('driver', 'mechanic'):
+            with self.subTest(role=role):
+                self.login(role)
+                self.check('/fuel-stations/comparison', 403)
+
+    def test_gas_station_comparison_empty(self):
+        self.login('fleet_owner')
+
+        result = self.check(
+            '/fuel-stations/comparison', 200
+        )
+
+        self.assertEqual(result['stations'], [])
+        self.assertEqual(result['total_stations'], 0)
+
+    def test_gas_station_comparison_rankings(self):
+        self.login('fleet_owner')
+
+        vehicle_id = self.db.execute("""
+            INSERT INTO vehicles (
+                vehicle_name,
+                plate_number,
+                vehicle_type,
+                make_model,
+                year,
+                fuel_type,
+                current_odometer,
+                status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (
+            'Test Van', 'API-001', 'Van',
+            'Toyota Hiace', 2020, 'Diesel',
+            1000, 'Active'
+        )).lastrowid
+
+        records = [
+            ('Caltex', 82.60, 1100),
+            ('Shell', 81.25, 1200),
+            ('Petron', 79.25, 1300)
+        ]
+
+        log_ids = []
+
+        for station, price, odometer in records:
+            cursor = self.db.execute("""
+                INSERT INTO fuel_logs (
+                    vehicle_id,
+                    transaction_date,
+                    odometer_reading,
+                    fuel_liters,
+                    price_per_liter,
+                    gas_station,
+                    total_cost,
+                    created_by
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                vehicle_id,
+                '2026-12-15',
+                odometer,
+                10,
+                price,
+                station,
+                round(price * 10, 2),
+                self.users['fleet_owner']
+            ))
+
+            log_ids.append(cursor.lastrowid)
+
+        self.db.commit()
+
+        result = self.check(
+            '/fuel-stations/comparison', 200
+        )
+
+        self.assertEqual(result['total_stations'], 3)
+
+        self.assertEqual(
+            [row['gas_station'] for row in result['stations']],
+            ['Petron', 'Shell', 'Caltex']
+        )
+
+        self.assertEqual(
+            result['stations'][0]['price_per_liter'],
+            79.25
+        )
+
+        self.assertEqual(
+            result['stations'][0]['fuel_type'],
+            'Diesel'
+        )
+
+        self.assertEqual(
+            result['stations'][0]['transaction_date'],
+            '2026-12-15'
+        )
+
+        self.assertEqual(
+            result['price_source'],
+            'Latest recorded fuel transactions'
+        )
+
+        # Verify the existing fuel list endpoint.
+        fuel_logs = self.check('/fuel-logs', 200)
+
+        self.assertEqual(fuel_logs['total'], 3)
+
+        self.assertEqual(
+            {row['gas_station'] for row in fuel_logs['fuel_logs']},
+            {'Petron', 'Shell', 'Caltex'}
+        )
+
+        # Verify the existing fuel detail endpoint.
+        detail = self.check(
+            f'/fuel-logs/{log_ids[-1]}', 200
+        )
+
+        self.assertEqual(detail['gas_station'], 'Petron')
+
     def test_mechanic_maintenance(self):
         self.login('mechanic')
         self.assertEqual(self.check('/maintenance-schedules',200)['total'],0)

@@ -43,6 +43,9 @@ def clean_fuel_record(record):
         "price_per_liter": float(
             record["price_per_liter"]
         ),
+        "gas_station": normalize_text(
+            record.get("gas_station")
+        ) or None,
         "expense_amount": normalize_money(
             record["total_cost"]
         )

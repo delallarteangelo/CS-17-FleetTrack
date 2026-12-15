@@ -63,6 +63,14 @@ def run_migrations(db):
             """
         )
 
+        # FUEL GAS STATION
+
+        add_column_if_missing(
+            db,
+            "fuel_logs",
+            "gas_station",
+            "TEXT"
+        )
 
         # MAINTENANCE SCHEDULE CREATOR
 

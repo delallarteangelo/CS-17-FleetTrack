@@ -25,6 +25,7 @@ def acquire_data():
                 odometer_reading,
                 fuel_liters,
                 price_per_liter,
+                gas_station,
                 total_cost
             FROM fuel_logs
             ORDER BY id

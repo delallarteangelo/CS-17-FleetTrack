@@ -2,6 +2,7 @@ test_access (test_api.ApiTests.test_access) ... ok
 test_architecture (test_api.ApiTests.test_architecture) ... ok
 test_csrf (test_api.ApiTests.test_csrf) ... ok
 test_fuel_and_reports (test_api.ApiTests.test_fuel_and_reports) ... ok
+test_fuel_gas_station_validation (test_api.ApiTests.test_fuel_gas_station_validation) ... ok
 test_holiday_endpoints (test_api.ApiTests.test_holiday_endpoints) ... ok
 test_maintenance (test_api.ApiTests.test_maintenance) ... ok
 test_vehicle_crud (test_api.ApiTests.test_vehicle_crud) ... ok
@@ -10,9 +11,13 @@ test_driver_empty_vehicles (test_api_v2.TestAPI.test_driver_empty_vehicles) ... 
 test_driver_fuel (test_api_v2.TestAPI.test_driver_fuel) ... ok
 test_driver_maintenance_denied (test_api_v2.TestAPI.test_driver_maintenance_denied) ... ok
 test_employee_reports_denied (test_api_v2.TestAPI.test_employee_reports_denied) ... ok
+test_gas_station_comparison_employee_denied (test_api_v2.TestAPI.test_gas_station_comparison_employee_denied) ... ok
+test_gas_station_comparison_empty (test_api_v2.TestAPI.test_gas_station_comparison_empty) ... ok
+test_gas_station_comparison_guest_denied (test_api_v2.TestAPI.test_gas_station_comparison_guest_denied) ... ok
+test_gas_station_comparison_rankings (test_api_v2.TestAPI.test_gas_station_comparison_rankings) ... ok
 test_guest_denied (test_api_v2.TestAPI.test_guest_denied) ... ok
 test_health (test_api_v2.TestAPI.test_health) ... ok
-test_health_database_failure (test_api_v2.TestAPI.test_health_database_failure) ... [2026-12-11 13:13:23,554] ERROR in api_v2: Database API error: private detail
+test_health_database_failure (test_api_v2.TestAPI.test_health_database_failure) ... [2026-12-15 10:05:42,097] ERROR in api_v2: Database API error: private detail
 ok
 test_inactive_account (test_api_v2.TestAPI.test_inactive_account) ... ok
 test_invalid_pagination (test_api_v2.TestAPI.test_invalid_pagination) ... ok
@@ -94,7 +99,7 @@ test_zero_maintenance_cost_boundary (test_expenses_v2.TestExpenseValidation.test
 test_empty_vehicle (test_fuel_comparison.FuelComparisonTests.test_empty_vehicle) ... ok
 test_equal_current_odometer (test_fuel_comparison.FuelComparisonTests.test_equal_current_odometer) ... ok
 test_invalid_date (test_fuel_comparison.FuelComparisonTests.test_invalid_date) ... ok
-test_invalid_numeric (test_fuel_comparison.FuelComparisonTests.test_invalid_numeric) ... [2026-12-11 13:13:27,585] ERROR in app: Exception on / [POST]
+test_invalid_numeric (test_fuel_comparison.FuelComparisonTests.test_invalid_numeric) ... [2026-12-15 10:05:46,268] ERROR in app: Exception on / [POST]
 Traceback (most recent call last):
   File "C:\Users\Genne\Desktop\CS-17-FleetTrack\.venv\Lib\site-packages\flask\app.py", line 1511, in wsgi_app
     response = self.full_dispatch_request()
@@ -118,6 +123,15 @@ test_unauthenticated_submission (test_fuel_comparison.FuelComparisonTests.test_u
 test_valid_transaction_and_cost (test_fuel_comparison.FuelComparisonTests.test_valid_transaction_and_cost) ... ok
 test_zero_price (test_fuel_comparison.FuelComparisonTests.test_zero_price) ... ok
 test_zero_quantity (test_fuel_comparison.FuelComparisonTests.test_zero_quantity) ... ok
+test_case_insensitive_station_grouping (test_gas_station_comparison.GasStationComparisonTests.test_case_insensitive_station_grouping) ... ok
+test_cheapest_station_ranking (test_gas_station_comparison.GasStationComparisonTests.test_cheapest_station_ranking) ... ok
+test_empty_comparison (test_gas_station_comparison.GasStationComparisonTests.test_empty_comparison) ... ok
+test_equal_price_handling (test_gas_station_comparison.GasStationComparisonTests.test_equal_price_handling) ... ok
+test_gas_station_persistence (test_gas_station_comparison.GasStationComparisonTests.test_gas_station_persistence) ... ok
+test_latest_id_breaks_same_date_tie (test_gas_station_comparison.GasStationComparisonTests.test_latest_id_breaks_same_date_tie) ... ok
+test_latest_price_not_historical_lowest (test_gas_station_comparison.GasStationComparisonTests.test_latest_price_not_historical_lowest) ... ok
+test_missing_stations_excluded (test_gas_station_comparison.GasStationComparisonTests.test_missing_stations_excluded) ... ok
+test_separate_fuel_types (test_gas_station_comparison.GasStationComparisonTests.test_separate_fuel_types) ... ok
 test_connection_failure (test_holiday_api.TestHolidayAPI.test_connection_failure) ... ok
 test_content_type (test_holiday_api.TestHolidayAPI.test_content_type) ... ok
 test_duplicate_normalization (test_holiday_api.TestHolidayAPI.test_duplicate_normalization) ... ok
@@ -164,12 +178,13 @@ test_full_run_and_persistence (test_pipeline.PipelineTests.test_full_run_and_per
 test_owner_routes_and_api_contract (test_pipeline.PipelineTests.test_owner_routes_and_api_contract) ... ok
 test_rejected_records_and_counts (test_pipeline.PipelineTests.test_rejected_records_and_counts) ... ok
 test_run_form_and_csrf (test_pipeline.PipelineTests.test_run_form_and_csrf) ... ok
-test_tampered_results_rejected (test_pipeline.PipelineTests.test_tampered_results_rejected) ... [2026-12-11 13:13:32,583] ERROR in api: Pipeline API error: [Serve] Stored totals do not balance.
+test_tampered_results_rejected (test_pipeline.PipelineTests.test_tampered_results_rejected) ... [2026-12-15 10:05:51,858] ERROR in api: Pipeline API error: [Serve] Stored totals do not balance.
 ok
 test_boundary_empty (test_pipeline_stages.TestAcquire.test_boundary_empty) ... ok
 test_negative (test_pipeline_stages.TestAcquire.test_negative) ... ok
 test_positive (test_pipeline_stages.TestAcquire.test_positive) ... ok
 test_boundary_empty (test_pipeline_stages.TestClean.test_boundary_empty) ... ok
+test_clean_legacy_gas_station (test_pipeline_stages.TestClean.test_clean_legacy_gas_station) ... ok
 test_negative (test_pipeline_stages.TestClean.test_negative) ... ok
 test_positive (test_pipeline_stages.TestClean.test_positive) ... ok
 test_failure (test_pipeline_stages.TestMonitor.test_failure) ... ok
@@ -192,6 +207,9 @@ test_store_positive (test_pipeline_stages.TestStoreServe.test_store_positive) ..
 test_boundary_zero_maintenance (test_pipeline_stages.TestValidate.test_boundary_zero_maintenance) ... ok
 test_duplicate (test_pipeline_stages.TestValidate.test_duplicate) ... ok
 test_empty (test_pipeline_stages.TestValidate.test_empty) ... ok
+test_invalid_gas_station (test_pipeline_stages.TestValidate.test_invalid_gas_station) ... ok
+test_legacy_missing_gas_station (test_pipeline_stages.TestValidate.test_legacy_missing_gas_station) ... ok
+test_legacy_null_gas_station (test_pipeline_stages.TestValidate.test_legacy_null_gas_station) ... ok
 test_negative_values (test_pipeline_stages.TestValidate.test_negative_values) ... ok
 test_positive (test_pipeline_stages.TestValidate.test_positive) ... ok
 test_active_navigation (test_system_navigation.SystemNavigationTests.test_active_navigation) ... ok
@@ -209,6 +227,6 @@ test_user_pagination_and_boundaries (test_table_sorting.TableSortingTests.test_u
 test_user_search_by_name_and_email (test_table_sorting.TableSortingTests.test_user_search_by_name_and_email) ... ok
 
 ----------------------------------------------------------------------
-Ran 193 tests in 17.294s
+Ran 211 tests in 18.699s
 
 OK

@@ -457,6 +457,49 @@
 
                 </div>
 
+                <!-- GAS STATION -->
+
+                <div class="form-group">
+
+                    <label for="gasStation">
+
+                        Gas Station
+                        <span class="required-mark">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           class="dark-input"
+                           id="gasStation"
+                           name="gas_station"
+                           list="gasStationOptions"
+                           maxlength="100"
+                           value="{{ request.form.get(
+                               'gas_station',
+                               (log['gas_station'] or '') if log else ''
+                           ) }}"
+                           placeholder="e.g. Petron - Lingayen"
+                           required>
+
+                    <datalist id="gasStationOptions">
+                        <option value="Petron">
+                        <option value="Shell">
+                        <option value="Caltex">
+                        <option value="Phoenix">
+                        <option value="Cleanfuel">
+                        <option value="Unioil">
+                        <option value="SEAOIL">
+                        <option value="Jetti">
+                        <option value="PTT">
+                        <option value="Flying V">
+                        <option value="Rephil">
+                    </datalist>
+
+                    <small class="fuel-field-help">
+                        Enter the gas station name and branch location.
+                    </small>
+
+                </div>
 
                 <!-- PRICE PER LITER -->
 
