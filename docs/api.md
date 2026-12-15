@@ -6,7 +6,7 @@ Except the public health probe, REST endpoints require a valid session cookie. E
 |---|---|---|
 | GET, POST | `/api/vehicles` | List/create vehicles (creation owner-only) |
 | GET, PUT, DELETE | `/api/vehicles/<id>` | Vehicle details/update/delete (mutation owner-only) |
-| GET, POST | `/api/fuel-logs` | Fuel logs (owner/driver) |
+| GET, POST | `/api/fuel-logs` | Retrieve or create fuel logs with gas station information (owner/driver) |
 | GET, POST | `/api/maintenance` | Maintenance schedules (owner/mechanic) |
 | GET | `/api/reports?year=2026&month=12` | Expense summary (owner) |
 | GET | `/api/holidays/<year>` | Philippine public holidays (owner/mechanic) |
@@ -37,3 +37,57 @@ Existing APIs retain their original JSON response shapes. Pipeline APIs return `
 The additional read endpoints use the structured `{success, message, data}` response. The versioned `/api/v2` prefix exposes the patch's paginated vehicles and fuel list endpoints, plus modern resource details and reports. For example, `GET /api/v2/vehicles?limit=10&offset=0` and `GET /api/v2/fuel-logs?limit=10&offset=0`. Legacy unversioned vehicle and fuel list JSON arrays and existing POST/PUT/DELETE behavior remain unchanged. Drivers can only read their own fuel logs for assigned vehicles.
 
 See [versioned API documentation](api-v2.md) for response examples and filters. To run from Postman, use the existing authenticated Flask session and provide the CSRF token in `X-CSRFToken` for mutations and pipeline execution.
+
+## Gas Station Information
+
+New fuel transactions submitted through `POST /api/fuel-logs` require the `gas_station` field.
+
+### Example Request Body
+
+```json
+{
+  "vehicle_id": 1,
+  "transaction_date": "2026-12-15",
+  "odometer_reading": 41961,
+  "fuel_liters": 20,
+  "price_per_liter": 79.25,
+  "gas_station": "Petron - Lingayen"
+}
+```
+
+### Validation Rules
+
+- Gas station information is required.
+- The value must be a string.
+- Maximum length is 100 characters.
+- Empty and whitespace-only values are rejected.
+- Unnecessary whitespace is normalized.
+- Invalid gas station input returns HTTP 400.
+- Existing authentication, authorization and CSRF requirements remain enforced.
+
+Historical fuel records may contain null gas station values.
+
+## Gas Station Price Comparison
+
+| Method | Endpoint | Authorized Role |
+|---|---|---|
+| GET | `/api/v2/fuel-stations/comparison` | Fleet Owner |
+
+The endpoint retrieves the latest recorded fuel prices grouped by gas station and fuel type.
+
+Historical records without gas station information are excluded from the comparison.
+
+Prices are based on stored fuel transactions rather than live market prices.
+
+See [Versioned API Documentation](api-v2.md) for the complete response structure, comparison rules and status codes.
+
+## Post-Defense Verification
+
+The gas station enhancement was verified locally on December 15, 2026.
+
+- Legacy API tests: 9 passed.
+- Versioned API tests: 29 passed.
+- Complete automated test suite: 211 passed.
+- Failed automated tests: 0.
+
+Production deployment verification remains pending.

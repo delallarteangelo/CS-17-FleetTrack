@@ -95,6 +95,7 @@ Data sources:
 Database rows are converted into Python dictionaries. Vehicle identifiers are collected into a set for efficient membership validation.
 
 The stage also calculates the total number of acquired expense records.
+Fuel transaction acquisition includes the gas_station field. Historical records without gas station information are retrieved with null values to preserve backward compatibility.
 
 ### 3.2 Validate
 
@@ -108,6 +109,10 @@ Validation rules include:
 - Numeric values must be finite.
 - Odometer readings must be non-negative.
 - Fuel quantities, prices, and total costs must be positive.
+- Gas station information, when provided, must be a string.
+- Gas station names must not be empty or contain only whitespace.
+- Gas station names must not exceed 100 characters after whitespace normalization.
+- Missing or null gas station values are accepted for historical record compatibility.
 - Maintenance costs must be non-negative.
 - Maintenance names must not be empty.
 - Duplicate record identifiers within each record category are rejected.
@@ -124,6 +129,9 @@ Cleaning operations include:
 
 - Removing unnecessary whitespace.
 - Normalizing optional text fields.
+- Normalizing gas station names and unnecessary internal whitespace.
+- Preserving null gas station values for historical fuel records.
+- Retaining gas station information in standardized fuel records.
 - Standardizing expense dates and descriptions.
 - Converting numeric values into consistent formats.
 - Rounding monetary amounts to two decimal places.
@@ -153,6 +161,12 @@ Expense calculations use object-oriented programming and polymorphism through th
 Combined expenses are calculated recursively and compared against iterative expense totals.
 
 A mismatch causes the processing stage to fail.
+
+Gas station price comparison is handled separately by FuelLog.get_gas_station_comparison() in models/fuel.py.
+
+The comparison retrieves the latest recorded prices for each gas station and fuel-type combination and provides shared results for the fleet owner dashboard and REST API.
+
+The existing financial aggregation logic remains unchanged.
 
 ### 3.5 Store
 
@@ -384,11 +398,59 @@ The interface supports desktop and mobile layouts.
 
 ## 11. Verification
 
-See `docs/test-results.txt` and `docs/merge-notes.md` for the actual merged-project test and execution results. The active database is from FleetTrack (5), so donor execution metrics are not reused.
+The updated pipeline was successfully executed on December 15, 2026, following the post-defense gas station enhancement.
+
+| Metric | Verified Result |
+|---|---:|
+| Successful stages | 6 |
+| Failed stages | 0 |
+| Fuel records | 103 |
+| Maintenance records | 40 |
+| Total processed records | 143 |
+| Rejected records | 0 |
+| Fuel records with gas station information | 3 |
+| Historical fuel records without station information | 100 |
+| Total fuel consumption | 4,747.02 liters |
+| Fuel expenses | PHP 285,267.42 |
+| Maintenance expenses | PHP 126,090.04 |
+| Combined expenses | PHP 411,357.46 |
+| Verified totals | True |
+| Execution duration | 23.366 milliseconds|
+
+All historical fuel records remained valid after the gas station schema enhancement.
+
+See docs/test-results.txt and docs/final-pipeline-run.txt for execution and testing evidence.
 
 ## 12. Testing
 
-Run `python -m unittest discover -s tests -v`. Tests use temporary SQLite databases and temporary JSON output directories, leaving the submitted records intact.
+Execute the complete automated test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Execute pipeline stage tests:
+
+```bash
+python -m unittest tests.test_pipeline_stages -v
+```
+
+| Test Suite | Passed | Failed |
+|---|---:|---:|
+| Pipeline stage tests | 32 | 0 |
+| Complete system test suite | 211 | 0 |
+
+Gas station-related pipeline tests verify:
+
+- Acquisition of gas station information.
+- Validation of station data types.
+- Rejection of empty and whitespace-only station names.
+- Maximum station name length.
+- Historical record compatibility.
+- Whitespace normalization.
+- Preservation of null station values.
+
+Tests use temporary SQLite databases and temporary JSON output directories, leaving the submitted records intact.
 
 ## 13. Known Limitations
 
@@ -396,6 +458,9 @@ Run `python -m unittest discover -s tests -v`. Tests use temporary SQLite databa
 - SQLite and filesystem exports do not share a single atomic transaction. SQLite is authoritative; JSON exports are secondary.
 - Execution timestamps are in UTC.
 - External service availability, hosted deployment and GitHub history are not independently verified.
+- Gas station price comparison uses stored fuel transactions rather than live market prices.
+- Historical records without gas station information remain included in expense analytics but are excluded from station price comparisons.
+- Gas station comparison is handled independently of the six-stage expense-processing pipeline.
 
 ## 14. Source Code Organization
 
@@ -448,4 +513,6 @@ The pipeline supports repeatable financial analysis while preserving historical 
 
 The owner-only `POST /api/pipeline/run` (also `/api/v2/pipeline/run`) executes the same pipeline as the browser form and CLI. Send a valid session cookie and CSRF header. A successful response contains the execution and analytics. Acquisition retains a transactionally consistent source snapshot; Serve rechecks monetary and record-count invariants rather than trusting `totals_verified` alone. `PIPELINE_OUTPUT_DIR` remains available for test isolation.
 
-Verified snapshot: 141 expense records (100 fuel and 41 completed maintenance), 0 rejected, six successful stages, fuel PHP 279,173.17, maintenance PHP 127,684.28, combined PHP 406,857.45.
+Latest verified snapshot (December 15, 2026): 143 expense records (103 fuel and 40 completed maintenance), 0 rejected records, six successful stages, fuel expenses PHP 285,267.42, maintenance expenses PHP 126,090.04, and combined expenses PHP 411,357.46.
+
+The post-defense gas station enhancement preserves historical records and integrates station information into the Acquire, Validate and Clean stages without modifying the existing expense aggregation and storage structures.

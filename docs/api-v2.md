@@ -47,8 +47,9 @@ returns HTTP 403.
 | GET | `/api/v2/health` | Check application and database availability | Public |
 | GET | `/api/v2/vehicles` | Retrieve accessible vehicles | Owner, Driver, Mechanic |
 | GET | `/api/v2/vehicles/{vehicle_id}` | Retrieve vehicle details | Owner, Driver, Mechanic |
-| GET | `/api/v2/fuel-logs` | Retrieve accessible fuel logs | Owner, Driver |
-| GET | `/api/v2/fuel-logs/{log_id}` | Retrieve a fuel log | Owner, Driver |
+| GET | `/api/v2/fuel-logs` | Retrieve accessible fuel logs with gas station information | Owner, Driver |
+| GET | `/api/v2/fuel-logs/{log_id}` | Retrieve a fuel log with gas station information | Owner, Driver |
+| GET | `/api/v2/fuel-stations/comparison` | Compare latest recorded gas station prices by fuel type | Owner |
 | GET | `/api/v2/maintenance-schedules` | Retrieve active maintenance schedules | Owner, Mechanic |
 | GET | `/api/v2/maintenance-schedules/{schedule_id}` | Retrieve maintenance schedule details | Owner, Mechanic |
 | GET | `/api/v2/maintenance-records` | Retrieve maintenance history | Owner, Mechanic |
@@ -269,6 +270,105 @@ Drivers can access only their own fuel logs associated with
 vehicles assigned to them.
 
 Mechanics cannot access fuel log endpoints.
+
+### Gas Station Information
+
+Fuel log responses include the `gas_station` field.
+
+Historical fuel transactions may return `null` when gas station information is unavailable.
+
+Existing vehicle access restrictions and driver ownership rules remain enforced.
+
+### Gas Station Comparison Endpoint
+
+```http
+GET /api/v2/fuel-stations/comparison
+```
+
+**Authorization:** Fleet Owner only.
+
+**Request body:** None.
+
+**Query parameters:** None.
+
+The endpoint returns the latest recorded price for each gas station and fuel-type combination.
+
+#### Comparison Rules
+
+- Gas station names are grouped without case sensitivity.
+- Fuel types are compared separately.
+- The latest transaction date determines the recorded price.
+- When transaction dates are identical, the highest fuel log ID determines the latest record.
+- Records without gas station information are excluded.
+- Records with non-positive fuel prices are excluded.
+- Results are ordered by fuel type, ascending price and station name.
+
+#### Example Successful Response
+
+HTTP 200 OK
+
+```json
+{
+  "success": true,
+  "message": "Gas station comparison retrieved successfully.",
+  "data": {
+    "stations": [
+      {
+        "gas_station": "Petron - Lingayen",
+        "fuel_type": "Diesel",
+        "price_per_liter": 79.25,
+        "transaction_date": "2026-12-15"
+      },
+      {
+        "gas_station": "Shell",
+        "fuel_type": "Diesel",
+        "price_per_liter": 81.25,
+        "transaction_date": "2026-12-15"
+      },
+      {
+        "gas_station": "Caltex",
+        "fuel_type": "Diesel",
+        "price_per_liter": 82.60,
+        "transaction_date": "2026-12-15"
+      }
+    ],
+    "total_stations": 3,
+    "price_source": "Latest recorded fuel transactions"
+  }
+}
+```
+
+#### Response Fields
+
+| Field | Description |
+|---|---|
+| gas_station | Recorded gas station or branch name |
+| fuel_type | Fuel type associated with the vehicle |
+| price_per_liter | Latest recorded price per liter in Philippine pesos |
+| transaction_date | Date of the selected fuel transaction |
+| total_stations | Number of station and fuel-type combinations returned |
+| price_source | Description of the comparison data source |
+
+#### Response Status Codes
+
+| Status | Description |
+|---|---|
+| 200 | Comparison retrieved successfully |
+| 401 | Authentication required |
+| 403 | User role is not authorized |
+| 500 | Internal server error |
+
+When no eligible fuel transactions exist, the endpoint returns an empty stations array and a total_stations value of zero.
+
+#### Data Source and Limitations
+
+The comparison uses stored fuel transactions rather than live gas station prices.
+
+The example response contains local demonstration records and does not represent independently verified market prices.
+
+Gas station names are entered by users. Different names for the same physical station may appear as separate comparison entries.
+
+This endpoint was added as a post-defense enhancement and verified through local automated testing.
 
 ## 11. Maintenance API
 
@@ -653,6 +753,33 @@ Database integrity checks reported no foreign key violations.
 The permanent automated unittest suite is a separate
 project deliverable.
 
+### Updated Automated Test Results
+
+The automated test suite was expanded on December 15, 2026, to support the post-defense gas station enhancement.
+
+| Test Suite | Passed | Failed |
+|---|---:|---:|
+| Legacy REST API | 9 | 0 |
+| Versioned REST API | 29 | 0 |
+| Gas station comparison | 9 | 0 |
+| Pipeline stages | 32 | 0 |
+| Complete system test suite | 211 | 0 |
+
+Gas station API verification includes:
+
+- Successful retrieval of ranked gas station prices.
+- Authentication enforcement.
+- Fleet Owner authorization.
+- Rejection of unauthorized Driver and Mechanic requests.
+- Empty comparison response handling.
+- Gas station information in fuel log list and detail responses.
+- Required gas station input validation.
+- Historical fuel record compatibility.
+
+All 211 automated tests passed in the local development environment.
+
+The individual test suites listed above are included in the complete system test suite and must not be counted separately.
+
 ### Frontend Verification
 
 The Pipeline frontend was verified using desktop and mobile
@@ -666,24 +793,35 @@ connection was restored.
 
 ## 19. Verified Sample Results
 
-The following values represent a verified development
-database snapshot.
+The following values represent the verified local development database snapshot from December 15, 2026.
 
 | Metric | Value |
 |---|---:|
-| Fuel records | 46 |
-| Maintenance records | 25 |
-| Total processed records | 71 |
+| Fuel records | 103 |
+| Maintenance records | 40 |
+| Total processed records | 143 |
 | Rejected records | 0 |
 | Successful pipeline stages | 6 |
-| Fuel expenses | PHP 79,634.00 |
-| Maintenance expenses | PHP 66,599.00 |
-| Combined expenses | PHP 146,233.00 |
-| Fuel consumption | 1,356 liters |
+| Fuel expenses | PHP 285,267.42 |
+| Maintenance expenses | PHP 126,090.04 |
+| Combined expenses | PHP 411,357.46 |
+| Fuel consumption | 4,747.02 liters |
+| Fuel records with gas station information | 3 |
+| Historical fuel records without station information | 100 |
 
-These values are sample verification results, not hardcoded
-API responses. Actual results depend on database contents
-and the latest completed pipeline execution.
+### Verified Gas Station Comparison
+
+| Gas Station | Fuel Type | Recorded Price per Liter |
+|---|---|---:|
+| Petron - Lingayen | Diesel | PHP 79.25 |
+| Shell | Diesel | PHP 81.25 |
+| Caltex | Diesel | PHP 82.60 |
+
+Cheapest recorded station: Petron - Lingayen.
+
+Potential savings: PHP 3.35 per liter compared with the highest recorded price.
+
+These values are demonstration results, not hardcoded API responses or verified live market prices. Actual results depend on database contents and the latest completed pipeline execution.
 
 ## 20. Source Code Organization
 
@@ -734,7 +872,12 @@ FleetTrack/
 - Write requests and pipeline execution require CSRF protection; regression tests cover rejected requests without a token.
 - Frontend REST API integration currently focuses on the
   Data Pipeline page.
-- The merged automated test suite contains 188 passing tests, including the sidebar and comparison regression tests.
+- The updated local automated test suite contains 211 passing tests, including gas station-related tests and existing regression tests.
+- Gas station comparisons use recorded fuel transactions rather than live market prices.
+- Historical fuel records without gas station information are excluded from station comparisons.
+- Different names for the same physical gas station may produce separate comparison entries.
+- Recorded fuel prices may become outdated when newer transactions are unavailable.
+- Fuel type is determined from the associated vehicle record.
 - Production deployment verification remains pending.
 
 ## 22. Conclusion

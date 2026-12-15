@@ -14,7 +14,7 @@ A Python-based web application for managing fleet vehicles, monitoring fuel cons
 ![Python](https://img.shields.io/badge/Python-3.14.7-blue)
 ![Framework](https://img.shields.io/badge/Framework-Flask-green)
 ![Database](https://img.shields.io/badge/Database-SQLite-blue)
-![Tests](https://img.shields.io/badge/Tests-193%20Passed-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-211%20Passed-brightgreen)
 
 ## 2. Problem Statement, Objectives and Intended Users
 
@@ -32,6 +32,8 @@ To develop a reliable, secure, and user-friendly fleet management system using P
 
 - Centralize vehicle and employee records.
 - Monitor fuel consumption and expenses.
+- Record gas station information for fuel transactions.
+- Compare the latest recorded fuel prices by gas station and fuel type to identify potential cost savings.
 - Calculate fuel efficiency and efficiency variation.
 - Manage preventive maintenance schedules.
 - Maintain completed maintenance records.
@@ -58,8 +60,8 @@ To develop a reliable, secure, and user-friendly fleet management system using P
 | User Management | Owner-managed employee accounts and account activation. |
 | Vehicle Management | Vehicle registration, information updates and status monitoring. |
 | Vehicle Assignment | Assign vehicles to authorized drivers. |
-| Fuel Management | Record fuel purchases, odometer readings, liters and expenses. |
-| Maintenance Scheduling | Schedule preventive maintenance by date or mileage. |
+| Fuel Management | Record fuel purchases, odometer readings, liters and expenses. || Fuel Management | Record fuel purchases, gas stations, odometer readings, liters, prices per liter and expenses. |
+| Gas Station Comparison | Compare the latest recorded fuel prices by station and fuel type, identify the cheapest recorded station and calculate potential savings per liter. || Maintenance Scheduling | Schedule preventive maintenance by date or mileage. |
 | Maintenance Records | Record completed services and actual maintenance costs. |
 | Reports and Analytics | View expenses, fuel efficiency and vehicle performance. |
 | Holiday Advisory | Identify maintenance dates that coincide with Philippine public holidays. |
@@ -68,6 +70,49 @@ To develop a reliable, secure, and user-friendly fleet management system using P
 | Audit Logs | Record selected administrative and operational activities. |
 | Architecture Page | Explain system layers, processing stages and runtime workflows. |
 | Compare Page | Present AI-generated and engineered implementations. |
+
+### Gas Station Price Comparison
+
+The gas station comparison feature was added as a post-defense enhancement following the panel's recommendation.
+
+- Requires gas station information for new and edited fuel transactions.
+- Supports predefined gas station suggestions and custom station or branch names.
+- Displays gas station information in fuel transaction records.
+- Supports searching fuel records by gas station.
+- Compares the latest recorded price per station and fuel type.
+- Highlights the cheapest recorded gas station.
+- Displays recorded transaction dates and potential savings per liter.
+- Supports responsive desktop and mobile dashboard layouts.
+
+Historical fuel records without gas station information are preserved and displayed as "Not specified." These records are excluded from gas station price comparisons.
+
+Prices are based on recorded fuel transactions, not live gas station prices. Potential savings represent the difference between the highest and lowest latest recorded prices for the same fuel type.
+
+#### Gas Station Input
+
+The fuel transaction form provides suggested gas station names while allowing custom station and branch information.
+
+![Gas Station Input](docs/screenshots/gas-station-input.png)
+
+#### Fuel Transaction History
+
+The fuel transaction table displays gas station information alongside fuel quantities, prices, and total costs. Historical records without station information are labeled Not specified.
+
+![Gas Station Fuel Logs](docs/screenshots/gas-station-fuel-logs.png)
+
+#### Dashboard Price Comparison
+
+The Fleet Owner dashboard identifies the cheapest recorded gas station, ranks recorded fuel prices by fuel type, and displays potential savings per liter.
+
+![Gas Station Price Comparison](docs/screenshots/gas-station-comparison.png)
+
+#### Responsive Mobile Layout
+
+The comparison panel adapts to smaller screens while maintaining readable prices, station rankings, and potential savings information.
+
+![Mobile Gas Station Comparison](docs/screenshots/gas-station-mobile.png)
+
+All screenshots were captured from the local development environment on December 15, 2026. Displayed prices are demonstration transaction values rather than verified live pump prices.
 
 ### Engineered Desktop Interface
 
@@ -222,12 +267,20 @@ flowchart TD
 
 | Stage | Input | Processing | Output |
 |---|---|---|---|
-| Acquire | Database records | Retrieve fuel and maintenance transactions. | Raw expense records. |
-| Validate | Raw records | Check identifiers, dates, numeric values and vehicle references. | Valid records and rejection details. |
-| Clean | Valid records | Normalize formats and monetary values. | Consistent expense records. |
+| Acquire | Database records | Retrieve fuel and maintenance transactions, including gas station information. | Raw expense records. |
+| Validate | Raw records | Check identifiers, dates, numeric values, vehicle references and gas station information. | Valid records and rejection details. |
+| Clean | Valid records | Normalize formats, monetary values and gas station names. | Consistent expense records. |
 | Process | Clean records | Calculate totals and expense breakdowns. | Verified analytics. |
 | Store | Processed analytics | Persist results and execution history. | SQLite results and JSON execution reports. |
 | Serve | Stored analytics | Prepare data for authorized API access and visualization. | Dashboard-ready results. |
+
+### Gas Station Data Handling
+
+The pipeline retrieves gas station information from fuel transactions, validates station names and normalizes unnecessary whitespace.
+
+Historical records without gas station information remain valid and are preserved during processing.
+
+Gas station price comparison is handled separately through the FuelLog model, which provides consistent comparison results for the fleet owner dashboard and RESTful API. The existing expense aggregation logic remains unchanged.
 
 ### Execute the Pipeline
 
@@ -237,22 +290,25 @@ python -m pipeline.run
 
 ### Verified Local Execution
 
-Date: December 11, 2026.
+Date: December 15, 2026.
 
 | Metric | Result |
 |---|---:|
 | Successful stages | 6 |
 | Failed stages | 0 |
-| Fuel records | 100 |
+| Fuel records | 103 |
 | Maintenance records | 40 |
-| Processed records | 140 |
+| Processed records | 143 |
 | Rejected records | 0 |
-| Fuel expenses | PHP 279,173.17 |
+| Fuel records with gas station information | 3 |
+| Historical fuel records without gas station information | 100 |
+| Total fuel consumption | 4,747.02 L |
+| Fuel expenses | PHP 285,267.42 |
 | Maintenance expenses | PHP 126,090.04 |
-| Combined expenses | PHP 405,263.21 |
+| Combined expenses | PHP 411,357.46 |
 | Verified totals | True |
 
-A verified execution completed in 12.083 milliseconds.
+A verified execution completed in 12.901 milliseconds.
 
 Execution times vary depending on the environment.
 
@@ -343,8 +399,9 @@ Role abbreviations:
 | GET | /api/v2/health | Service health | None | Health status | Public |
 | GET | /api/v2/vehicles | List authorized vehicles | None | Vehicle collection | O, D, M |
 | GET | /api/v2/vehicles/{id} | Vehicle details | None | Vehicle object | O, D, M |
-| GET | /api/v2/fuel-logs | List fuel transactions | None | Fuel collection | O, D |
-| GET | /api/v2/fuel-logs/{id} | Fuel transaction details | None | Fuel record | O, D |
+| GET | /api/v2/fuel-logs | List fuel transactions | None | Fuel collection with gas station information | O, D |
+| GET | /api/v2/fuel-logs/{id} | Fuel transaction details | None | Fuel record with gas station information | O, D |
+| GET | /api/v2/fuel-stations/comparison | Compare recorded fuel prices by station and fuel type | None | Ranked gas station prices and transaction dates | O |
 | GET | /api/v2/maintenance-schedules | List schedules | None | Schedule collection | O, M |
 | GET | /api/v2/maintenance-schedules/{id} | Schedule details | None | Schedule object | O, M |
 | GET | /api/v2/maintenance-records | List completed services | None | Maintenance collection | O, M |
@@ -369,7 +426,7 @@ Driver access is restricted to authorized vehicles and applicable fuel records.
 | PUT | /api/vehicles/{id} | Update vehicle | Updated vehicle information | Update result | O |
 | DELETE | /api/vehicles/{id} | Delete vehicle | None | Deletion result | O |
 | GET | /api/fuel-logs | Retrieve fuel logs | None | Fuel records | O, D |
-| POST | /api/fuel-logs | Create fuel log | Vehicle, date, odometer, liters and price | Creation result | O, D |
+| POST | /api/fuel-logs | Create fuel log | Vehicle, date, odometer, liters, price and gas station | Creation result | O, D |
 | GET | /api/maintenance | Retrieve schedules | None | Maintenance records | O, M |
 | POST | /api/maintenance | Create schedule | Vehicle and maintenance details | Creation result | O, M |
 | GET | /api/reports | Retrieve reports | None | Report data | O |
@@ -380,6 +437,64 @@ Driver access is restricted to authorized vehicles and applicable fuel records.
 | POST | /api/pipeline/run | Execute pipeline | None; CSRF token required | Execution result | O |
 
 See the API documentation for exact payload fields and additional endpoints.
+
+### Gas Station Comparison API
+
+Endpoint: `GET /api/v2/fuel-stations/comparison`
+
+Access: Authenticated Fleet Owners only.
+
+The endpoint returns the latest recorded price for each gas station and fuel type, ordered by fuel type and ascending price.
+
+Example response using local demonstration records:
+
+```json
+{
+  "success": true,
+  "message": "Gas station comparison retrieved successfully.",
+  "data": {
+    "stations": [
+      {
+        "gas_station": "Petron - Lingayen",
+        "fuel_type": "Diesel",
+        "price_per_liter": 79.25,
+        "transaction_date": "2026-12-15"
+      },
+      {
+        "gas_station": "Shell",
+        "fuel_type": "Diesel",
+        "price_per_liter": 81.25,
+        "transaction_date": "2026-12-15"
+      },
+      {
+        "gas_station": "Caltex",
+        "fuel_type": "Diesel",
+        "price_per_liter": 82.60,
+        "transaction_date": "2026-12-15"
+      }
+    ],
+    "total_stations": 3,
+    "price_source": "Latest recorded fuel transactions"
+  }
+}
+```
+
+#### Gas Station Field Validation
+
+- Field name: `gas_station`
+- Data type: String
+- Required for new fuel transactions.
+- Maximum length: 100 characters.
+- Empty and whitespace-only values are rejected.
+- Unnecessary whitespace is normalized.
+- Historical records may contain null values.
+- Records without gas station information are excluded from price comparisons.
+
+The `total_stations` field represents the number of station and fuel-type combinations returned.
+
+The endpoint returns HTTP 401 for unauthenticated requests and HTTP 403 for unauthorized user roles.
+
+The comparison uses stored fuel transaction prices rather than live gas station prices.
 
 ### Example Versioned Success Response
 
@@ -641,6 +756,20 @@ erDiagram
 
 The holiday_cache table stores external holiday information independently.
 
+### Gas Station Schema Enhancement
+
+The fuel_logs table includes a gas_station column introduced through a backward-compatible database migration.
+
+| Column | Data Type | Constraint |
+|---|---|---|
+| gas_station | TEXT | Nullable for historical records |
+
+Existing databases are automatically updated during application initialization.
+
+New and edited fuel transactions require a valid gas station name containing no more than 100 characters.
+
+Historical records remain unchanged and are excluded from gas station price comparisons until station information is provided.
+
 ### Database Resources
 
 - [Database Schema](database/schema.sql)
@@ -661,18 +790,20 @@ Verified local database counts:
 
 ### Main Table Records
 
-| Table | Verified Local Records |
-|---|---:|
-| users | 60 |
-| vehicles | 20 |
-| fuel_logs | 100 |
-| maintenance_schedules | 40 |
-| maintenance_records | 40 |
-| vehicle_assignments | 20 |
-| audit_logs | 79 |
-| Total | 359 |
+| Table | Original Seed Dataset | Current Local Records |
+|---|---:|---:|
+| users | 60 | 60 |
+| vehicles | 20 | 20 |
+| fuel_logs | 100 | 103 |
+| maintenance_schedules | 40 | 40 |
+| maintenance_records | 40 | 40 |
+| vehicle_assignments | 20 | 20 |
+| audit_logs | 79 | 87 |
+| **Total** | **359** | **370** |
 
-Pipeline history and external API cache records are generated through system operations and are not included in this business-record total.
+The current local database contains 100 historical fuel records and three demonstration fuel transactions with gas station information.
+
+Pipeline history and external API cache records are generated through system operations and are excluded from the business-record counts.
 
 ### Repeatable Seed Script
 
@@ -685,6 +816,33 @@ The seed script creates fictional demonstration records, hashes passwords and pr
 Two consecutive local executions produced identical sample record counts.
 
 Additional owner accounts are created only through local demonstration seeding. Normal application account creation remains owner-controlled.
+
+### Gas Station Seed Verification
+
+The updated seed script assigns fictional gas station names to generated fuel transactions.
+
+An isolated database test was successfully completed on December 15, 2026.
+
+| Verification | Result |
+|---|---:|
+| Fleet owners | 20 |
+| Drivers | 20 |
+| Mechanics | 20 |
+| Vehicles | 20 |
+| Fuel logs | 100 |
+| Fuel logs with gas station information | 100 |
+| Distinct gas station brands | 10 |
+| Maintenance schedules | 40 |
+| Maintenance records | 40 |
+| Vehicle assignments | 20 |
+| Audit logs | 79 |
+| Total business records | 359 |
+| Database integrity | OK |
+| Foreign key violations | 0 |
+
+The isolated test confirmed that gas station price comparisons work with generated records without modifying the original project database.
+
+Generated station names and prices are synthetic demonstration data and do not represent actual market prices.
 
 ### Demonstration Accounts
 
@@ -707,7 +865,9 @@ Production credentials must not be published in the repository.
 | Foreign key violations | 0 |
 | Repeatable sample data generation | Passed |
 
-These counts were verified locally on December 11, 2026. Deployed database counts must be verified separately.
+The original sample dataset was verified on December 11, 2026. Gas station migration, isolated seed testing and restoration of the original database were verified on December 15, 2026.
+
+Deployed database counts must be verified separately.
 
 ## 13. Automated Testing
 
@@ -725,6 +885,15 @@ python -m unittest discover -s tests -v
 - User management and role restrictions.
 - Vehicle management and assignments.
 - Fuel input validation and calculations.
+- Gas station input validation and whitespace normalization.
+- Gas station information persistence.
+- Latest recorded fuel price comparison.
+- Separate gas station rankings by fuel type.
+- Case-insensitive gas station grouping.
+- Equal-price handling and empty comparison results.
+- Historical fuel record compatibility.
+- Gas station API authentication and authorization.
+- Gas station data acquisition, validation and cleaning.
 - Maintenance schedules and service records.
 - Database integrity.
 - Expense classes and recursive calculations.
@@ -738,17 +907,40 @@ python -m unittest discover -s tests -v
 
 ### Verified Results
 
+Date: December 15, 2026.
+
 | Metric | Result |
 |---|---:|
-| Total tests | 193 |
-| Passed | 193 |
+| Previous automated tests | 193 |
+| Additional gas station-related tests | 18 |
+| Total tests | 211 |
+| Passed | 211 |
 | Failed | 0 |
 | Test pass rate | 100% |
-| Recorded execution time | 17.294 seconds |
+| Recorded execution time | 19.801 seconds |
 
 The pass rate describes the executed tests, not source code coverage.
 
 ![Automated Test Results](docs/screenshots/test-results.png)
+
+### Manual Feature Verification
+
+| Test Scenario | Result |
+|---|---|
+| Record fuel transactions with gas station information | Passed |
+| Display gas station names in fuel records | Passed |
+| Edit gas station information | Passed |
+| Search fuel records by gas station | Passed |
+| Identify the cheapest recorded gas station | Passed |
+| Update dashboard after editing fuel records | Passed |
+| Display comparison on a mobile dashboard | Passed |
+| Preserve historical fuel records | Passed |
+| Generate gas station information through isolated seeding | Passed |
+| Restore the original database | Passed |
+| SQLite database integrity | Passed |
+| Foreign key integrity | Passed |
+
+All results were verified in the local development environment. Production deployment verification is performed separately.
 
 ### Testing Evidence
 
@@ -856,12 +1048,24 @@ Create a simple vehicle fuel logging feature using Python Flask and HTML. Allow 
 | Accessibility | Basic form interface. | Improved labels, feedback and interface organization. |
 | Responsiveness | Basic responsive presentation. | Dedicated desktop and mobile layouts. |
 | Performance | In-memory storage with limited scalability. | Structured database operations and reusable business logic. |
+| Gas station recording | Not supported. | Records gas station names and branches for fuel transactions. |
+| Gas station validation | Not supported. | Required station information with length validation and whitespace normalization. |
+| Fuel price comparison | Not supported. | Compares the latest recorded prices by gas station and fuel type. |
+| Cost-saving analysis | Not supported. | Identifies the cheapest recorded station and potential savings per liter. |
+| Historical data compatibility | No persistent database migration. | Preserves existing fuel records through backward-compatible schema migration. |
+| Dashboard integration | Basic fuel recording interface. | Responsive gas station price comparison with ranked prices and transaction dates. |
 | Tests | Passed 1 of 13 comparison scenarios. | Passed 13 of 13 comparison scenarios. |
 | Documentation | Minimal standalone prototype. | API, architecture, pipeline and testing documentation. |
 
 Performance differences are architectural observations rather than measured speed benchmarks.
 
 Accessibility observations are based on interface review rather than a formal accessibility certification.
+
+The gas station-related criteria represent post-defense enhancements implemented following the panel's recommendation.
+
+These enhancements were verified through additional automated tests and manual feature testing. They are not included in the original 13 comparative test scenarios.
+
+The original AI-generated prototype remains unchanged to preserve the baseline comparison.
 
 ### Comparative Test Results
 
