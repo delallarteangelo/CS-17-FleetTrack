@@ -229,6 +229,23 @@ def dashboard():
 
     recent_fuel_logs = fuel_logs[:5]
 
+        # ======================================
+    # GAS STATION PRICE COMPARISON
+    # ======================================
+
+    gas_station_prices = FuelLog.get_gas_station_comparison()
+
+    gas_station_comparison = {}
+
+    for station in gas_station_prices:
+
+        fuel_type = station["fuel_type"]
+
+        if fuel_type not in gas_station_comparison:
+            gas_station_comparison[fuel_type] = []
+
+        gas_station_comparison[fuel_type].append(dict(station))
+
 
     # ======================================
     # MONTHLY EXPENSE BREAKDOWN
@@ -432,6 +449,10 @@ def dashboard():
         recent_fuel_logs=recent_fuel_logs,
 
         fuel_logs=fuel_logs,
+
+        # Gas station price comparison
+
+        gas_station_comparison=gas_station_comparison,
 
         # Expense chart
 

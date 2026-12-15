@@ -364,6 +364,27 @@ def get_fuel_log(log_id):
         message="Fuel log retrieved successfully."
     )
 
+# ==========================================
+# GAS STATION COMPARISON API
+# ==========================================
+
+@api_bp.route(
+    "/fuel-stations/comparison",
+    methods=["GET"]
+)
+@api_role_required("fleet_owner")
+def get_gas_station_comparison():
+
+    stations = FuelLog.get_gas_station_comparison()
+
+    return api_success(
+        data={
+            "stations": [dict(station) for station in stations],
+            "total_stations": len(stations),
+            "price_source": "Latest recorded fuel transactions"
+        },
+        message="Gas station comparison retrieved successfully."
+    )
 
 # ==========================================
 # MAINTENANCE API HELPERS
