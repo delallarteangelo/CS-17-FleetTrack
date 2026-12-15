@@ -75,6 +75,8 @@ CREATE TABLE IF NOT EXISTS fuel_logs (
 
     price_per_liter REAL NOT NULL,
 
+    gas_station TEXT,
+
     total_cost REAL NOT NULL,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
